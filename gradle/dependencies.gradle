@@ -15,7 +15,7 @@ ext {
   archunitVersion = '1.5.1'
   jacksonVersion = '2.23.0'
   systemStubsVersion = '2.1.8'
-  htmlunitDriverVersion = '4.52.0'
+  htmlunitDriverVersion = '4.54.0'
 }
 
 subprojects {
