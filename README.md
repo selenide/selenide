@@ -56,7 +56,7 @@ npm install -g @selenide/cli
 selenide install --skills
 ```
 
-For more details, see [blog post](https://selenide.org/2026/08/20/selenide-7.18.0/#selenide-cli).
+For more details, see [AI setup](https://selenide.org/ai.html#setup).
 
 ### Selenide MCP
 Just create file `.mcp.json` in your project:
@@ -73,6 +73,9 @@ Just create file `.mcp.json` in your project:
 ```
 For more details, see [blog post](https://selenide.org/2026/04/10/selenide-7.16.0/#selenide-mcp-server).
 
+https://registry.modelcontextprotocol.io/?q=selenide
+
+[![Selenide MCP server](https://mcprush.com/badge/selenide-mcp/card.svg)](https://mcprush.com/to/selenide-mcp?ref=badge)
 
 ## Changelog
 
