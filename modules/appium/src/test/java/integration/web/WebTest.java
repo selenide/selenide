@@ -50,8 +50,8 @@ public class WebTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessage("Scrolling with options is only supported for mobile drivers");
 
-    assertThatThrownBy(() -> $(By.cssSelector(".service-links #lang_eng")).shouldHave(text("This.Is.Web."), ZERO))
+    assertThatThrownBy(() -> $(By.cssSelector(".lang_switch-current .lang_switch-code")).shouldHave(text("This.Is.Web."), ZERO))
       .isInstanceOf(ElementShould.class)
-      .hasMessageContaining("Element: '<a href=\"https://selenide.org/\" id=\"lang_eng\">EN</a>'");
+      .hasMessageContaining("Element: '<span class=\"lang_switch-code\" title=\"English\">EN</span>'");
   }
 }
