@@ -17,6 +17,7 @@ import io.appium.java_client.pagefactory.AndroidFindBySet;
 import io.appium.java_client.pagefactory.AndroidFindBys;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import io.appium.java_client.pagefactory.DefaultElementByBuilder;
+import io.appium.java_client.pagefactory.bys.ContentMappedBy;
 import io.appium.java_client.pagefactory.bys.builder.AppiumByBuilder;
 import io.appium.java_client.pagefactory.iOSXCUITFindAll;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
@@ -43,7 +44,9 @@ import java.lang.reflect.Type;
 import java.time.Duration;
 import java.util.List;
 
+import static io.appium.java_client.pagefactory.bys.ContentType.NATIVE_MOBILE_SPECIFIC;
 import static io.appium.java_client.remote.options.SupportsAutomationNameOption.AUTOMATION_NAME_OPTION;
+import static java.util.Objects.requireNonNull;
 
 public class SelenideAppiumPageFactory extends SelenidePageFactory {
   private static final Logger logger = LoggerFactory.getLogger(SelenideAppiumPageFactory.class);
@@ -57,7 +60,18 @@ public class SelenideAppiumPageFactory extends SelenidePageFactory {
     AppiumByBuilder builder = byBuilder(driver, field);
     builder.setAnnotated(field);
     By selector = builder.buildBy();
-    return selector != null ? selector : super.findSelector(driver, field);
+    return selector != null ? nativeLocator(selector) : super.findSelector(driver, field);
+  }
+
+  /**
+   * Since Appium java-client 11.1.0, {@link ContentMappedBy} detects content type on every search,
+   * and its {@code toString()} contains both web and native locators.
+   * Selenide uses the native locator (as Appium did before 11.1.0) to keep searching and error messages concise.
+   */
+  private static By nativeLocator(By selector) {
+    return selector instanceof ContentMappedBy contentMappedBy ?
+      requireNonNull(contentMappedBy.locatorFor(NATIVE_MOBILE_SPECIFIC)) :
+      selector;
   }
 
   private DefaultElementByBuilder byBuilder(Driver driver, Field field) {
