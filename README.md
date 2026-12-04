@@ -4,6 +4,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/com.codeborne/selenide.svg)](https://central.sonatype.com/search?q=selenide&namespace=com.codeborne)
 [![MIT License](http://img.shields.io/badge/license-MIT-green.svg)](https://github.com/selenide/selenide/blob/main/LICENSE)
 ![Free](https://img.shields.io/badge/free-open--source-green.svg)
+[![Selenide MCP on mcprush](https://mcprush.com/badge/selenide-mcp/score.svg)](https://mcprush.com/to/selenide-mcp?ref=badge)
 
 [![Join the chat at https://gitter.im/codeborne/selenide](https://img.shields.io/badge/welcome%20to-chat-green.svg)](https://gitter.im/codeborne/selenide?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 [![Присоединяйся к чату https://gitter.im/codeborne/selenide-ru](https://img.shields.io/badge/%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D0%B8%20%D0%B2-%D1%87%D0%B0%D1%82-green.svg)](https://gitter.im/codeborne/selenide-ru?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
@@ -56,7 +57,7 @@ npm install -g @selenide/cli
 selenide install --skills
 ```
 
-For more details, see [blog post](https://selenide.org/2026/08/20/selenide-7.18.0/#selenide-cli).
+For more details, see [AI setup](https://selenide.org/ai.html#setup).
 
 ### Selenide MCP
 Just create file `.mcp.json` in your project:
@@ -69,9 +70,13 @@ Just create file `.mcp.json` in your project:
         "@selenide/mcp@7.19.3"
       ]
     }
+  }
 }
 ```
+
 For more details, see [blog post](https://selenide.org/2026/04/10/selenide-7.16.0/#selenide-mcp-server).
+
+[Selenide in the Official MCP Registry](https://registry.modelcontextprotocol.io/?q=selenide)
 
 
 ## Changelog
