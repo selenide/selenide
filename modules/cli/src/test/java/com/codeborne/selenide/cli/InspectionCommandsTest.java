@@ -247,7 +247,7 @@ class InspectionCommandsTest {
     Result result = run("network");
 
     assertThat(result.ok()).isFalse();
-    assertThat(result.output()).contains("--proxy-enabled");
+    assertThat(result.output()).contains("--proxy-enabled").contains("selenide close");
   }
 
   private void withHar(HarEntry... entries) {

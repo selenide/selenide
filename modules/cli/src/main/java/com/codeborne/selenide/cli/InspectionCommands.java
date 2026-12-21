@@ -24,7 +24,8 @@ import static java.util.Locale.ROOT;
 final class InspectionCommands {
   private static final List<String> SNAPSHOT_MODES = List.of("action", "assert", "full");
   private static final PageSnapshot PAGE_SNAPSHOT = new PageSnapshot();
-  private static final String PROXY_DISABLED = "Network capture requires --proxy-enabled: selenide open --proxy-enabled <url>";
+  private static final String PROXY_DISABLED =
+    "Network capture requires --proxy-enabled: run 'selenide close', then 'selenide open --proxy-enabled <url>'";
   private static final String TAB_USAGE = "usage: tab list|new [url]|select <n>|close [n]";
 
   /** Lower-case names of all commands handled here. */

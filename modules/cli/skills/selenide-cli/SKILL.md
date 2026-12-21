@@ -92,7 +92,8 @@ selenide network                     # captured requests; `network <n>` = detail
 ```
 
 Prefer `snapshot` over the screenshot `.html` dump when you need to find elements: it is much
-smaller. These commands never change the generated code.
+smaller. These commands are not recorded. Note that `tab new|select|close` change which tab later
+actions run in, but no `switchTo()` is generated: add it by hand if the recorded test must use several tabs.
 
 ### Assertions
 

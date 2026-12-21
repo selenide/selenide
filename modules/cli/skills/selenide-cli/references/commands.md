@@ -87,6 +87,8 @@ Notes:
 - `network` works only if the session was started with `--proxy-enabled` (see
   [configuration.md](configuration.md)); otherwise it fails with a message saying so.
 - A purely numeric `network` argument is a request index, not a URL pattern.
+- `tab new|select|close` change the tab that later actions run in, but are not recorded: the generated
+  code has no `switchTo()` for them, so add it by hand for multi-tab tests.
 - `tab close` on the last tab closes the browser window; run `selenide close` afterwards.
 
 ## Codegen / meta (not recorded)
