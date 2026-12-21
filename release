@@ -64,7 +64,7 @@ rm -rf modules/cli/npm/skills
 cp -r modules/cli/skills modules/cli/npm/skills
 
 # Publish JARs
-./gradlew publishToMavenLocal -P signing.enabled
+./gradlew publishToMavenLocal -P signing.enabled --no-parallel
 ./gradlew publishToMavenCentral -P signing.enabled --no-parallel --info
 
 # Publish javadoc on site
