@@ -18,8 +18,7 @@ classes
 
 # Ignore AI stuff
 /.mcp.json
-/.claude/settings*.json
-/.claude/worktrees/
+/.claude
 /.superpowers/
 
 # Ignore all binary files
