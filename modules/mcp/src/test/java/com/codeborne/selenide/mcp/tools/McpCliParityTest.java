@@ -42,7 +42,8 @@ class McpCliParityTest {
     "presstab", "browser_press_key",
     "pressescape", "browser_press_key",
     "tab", "browser_tab_list",
-    "console", "browser_console_logs"
+    "console", "browser_console_logs",
+    "locator", "browser_generate_locator"
   );
 
   /** CLI commands that are scripting-only conveniences with no agent-facing MCP equivalent. */
@@ -54,7 +55,7 @@ class McpCliParityTest {
   private static final Set<String> MCP_ONLY = Set.of(
     // browser_tab_new/select/close are folded into subcommands of the CLI command "tab"
     "browser_close", "browser_drag_and_drop", "browser_execute_js",
-    "browser_fill_form", "browser_find", "browser_find_all", "browser_generate_locator",
+    "browser_fill_form", "browser_find", "browser_find_all",
     "browser_generate_page_object", "browser_get_text", "browser_get_url", "browser_handle_dialog",
     "browser_network_request", "browser_network_requests", "browser_resize",
     "browser_tab_close", "browser_tab_list", "browser_tab_new", "browser_tab_select",

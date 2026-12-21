@@ -1,8 +1,11 @@
 package com.codeborne.selenide.cli;
 
 import com.codeborne.selenide.SelenideDriver;
+import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.cli.CommandExecutor.Result;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
 import org.openqa.selenium.UnsupportedCommandException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.logging.LogEntry;
@@ -163,5 +166,44 @@ class InspectionCommandsTest {
   @Test
   void snapshotRejectsInvalidDepth() {
     assertThat(run("snapshot", "--depth=x").ok()).isFalse();
+  }
+
+  @Test
+  void locatorSuggestsLocatorsForElement() {
+    SelenideElement element = mock();
+    when(element.getTagName()).thenReturn("input");
+    when(element.getAttribute("id")).thenReturn("email");
+    when(driver.$(By.cssSelector("#email"))).thenReturn(element);
+
+    Result result = run("locator", "#email");
+
+    assertThat(result.ok()).isTrue();
+    assertThat(result.output()).startsWith("Recommended: $(\"#email\")");
+  }
+
+  @Test
+  void locatorAcceptsUnquotedMultiWordSelector() {
+    SelenideElement element = mock();
+    when(element.getTagName()).thenReturn("a");
+    when(driver.$(Selectors.byText("Sign In"))).thenReturn(element);
+
+    assertThat(run("locator", "text=Sign", "In").ok()).isTrue();
+  }
+
+  @Test
+  void locatorWithoutSelectorIsAnError() {
+    assertThat(run("locator").ok()).isFalse();
+  }
+
+  @Test
+  void locatorReportsMissingElementAsFirstLineOnly() {
+    SelenideElement element = mock();
+    when(element.getTagName()).thenThrow(new IllegalStateException("Element not found {#nope}\nScreenshot: file:/x"));
+    when(driver.$(By.cssSelector("#nope"))).thenReturn(element);
+
+    Result result = run("locator", "#nope");
+
+    assertThat(result.ok()).isFalse();
+    assertThat(result.output()).isEqualTo("Element not found {#nope}");
   }
 }

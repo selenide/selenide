@@ -2,6 +2,7 @@ package com.codeborne.selenide.cli;
 
 import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.ai.ConsoleLogs;
+import com.codeborne.selenide.ai.LocatorSuggestions;
 import com.codeborne.selenide.ai.PageSnapshot;
 import com.codeborne.selenide.ai.Tabs;
 import com.codeborne.selenide.cli.CommandExecutor.Result;
@@ -23,13 +24,14 @@ final class InspectionCommands {
   private static final String TAB_USAGE = "usage: tab list|new [url]|select <n>|close [n]";
 
   /** Lower-case names of all commands handled here. */
-  static final Set<String> NAMES = Set.of("tab", "console", "snapshot");
+  static final Set<String> NAMES = Set.of("tab", "console", "snapshot", "locator");
 
   private final SelenideDriver driver;
   private final Map<String, Function<Args, String>> handlers = Map.of(
     "tab", this::tab,
     "console", this::console,
-    "snapshot", this::snapshot
+    "snapshot", this::snapshot,
+    "locator", this::locator
   );
 
   InspectionCommands(SelenideDriver driver) {
@@ -90,6 +92,10 @@ final class InspectionCommands {
       throw new CommandException("invalid snapshot mode '" + mode + "': expected one of " + SNAPSHOT_MODES);
     }
     return mode;
+  }
+
+  private String locator(Args args) {
+    return LocatorSuggestions.suggest(driver.$(Locator.parse(args.selectorRest()).by()));
   }
 
   private static int snapshotDepth(String depth) {
