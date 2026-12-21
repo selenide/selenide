@@ -56,7 +56,7 @@ class McpCliParityTest {
     "browser_close", "browser_drag_and_drop", "browser_execute_js",
     "browser_fill_form", "browser_find", "browser_find_all", "browser_generate_locator",
     "browser_generate_page_object", "browser_get_text", "browser_get_url", "browser_handle_dialog",
-    "browser_network_request", "browser_network_requests", "browser_resize", "browser_snapshot",
+    "browser_network_request", "browser_network_requests", "browser_resize",
     "browser_tab_close", "browser_tab_list", "browser_tab_new", "browser_tab_select",
     "browser_upload_file", "browser_wait_for", "selenide_docs"
   );

@@ -13,6 +13,11 @@ import java.util.List;
 import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -127,5 +132,36 @@ class InspectionCommandsTest {
 
     assertThat(result.ok()).isFalse();
     assertThat(result.output()).contains("not supported");
+  }
+
+  @Test
+  void snapshotUsesDefaults() {
+    when(driver.executeJavaScript(anyString(), any(), any(), any(), any())).thenReturn("<snapshot>");
+
+    assertThat(run("snapshot").output()).isEqualTo("<snapshot>");
+
+    verify(driver).executeJavaScript(contains("snapshot("), isNull(), eq("assert"), eq(true), isNull());
+  }
+
+  @Test
+  void snapshotPassesSelectorAndOptions() {
+    when(driver.executeJavaScript(anyString(), any(), any(), any(), any())).thenReturn("<snapshot>");
+
+    run("snapshot", "--mode=full", "--depth=3", "--all", "#main");
+
+    verify(driver).executeJavaScript(contains("snapshot("), eq("#main"), eq("full"), eq(false), eq(3));
+  }
+
+  @Test
+  void snapshotRejectsUnknownMode() {
+    Result result = run("snapshot", "--mode=bogus");
+
+    assertThat(result.ok()).isFalse();
+    assertThat(result.output()).contains("action", "assert", "full");
+  }
+
+  @Test
+  void snapshotRejectsInvalidDepth() {
+    assertThat(run("snapshot", "--depth=x").ok()).isFalse();
   }
 }

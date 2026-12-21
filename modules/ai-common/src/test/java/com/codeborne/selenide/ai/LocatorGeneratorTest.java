@@ -1,4 +1,4 @@
-package com.codeborne.selenide.mcp;
+package com.codeborne.selenide.ai;
 
 import org.junit.jupiter.api.Test;
 

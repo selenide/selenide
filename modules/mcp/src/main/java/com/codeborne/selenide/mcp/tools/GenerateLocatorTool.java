@@ -1,8 +1,8 @@
 package com.codeborne.selenide.mcp.tools;
 
 import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.ai.LocatorGenerator;
 import com.codeborne.selenide.mcp.BrowserSession;
-import com.codeborne.selenide.mcp.LocatorGenerator;
 import io.modelcontextprotocol.spec.McpSchema;
 
 import java.util.Arrays;

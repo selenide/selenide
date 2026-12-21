@@ -1,4 +1,4 @@
-package com.codeborne.selenide.mcp;
+package com.codeborne.selenide.ai;
 
 import java.util.ArrayList;
 import java.util.List;

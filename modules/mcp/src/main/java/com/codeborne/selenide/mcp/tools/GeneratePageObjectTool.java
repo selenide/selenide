@@ -1,13 +1,13 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.PageSnapshot;
 import com.codeborne.selenide.mcp.BrowserSession;
-import com.codeborne.selenide.mcp.SnapshotBuilder;
 import io.modelcontextprotocol.spec.McpSchema;
 
 import java.util.Map;
 
 class GeneratePageObjectTool extends McpTool {
-  private static final SnapshotBuilder SNAPSHOT_BUILDER = new SnapshotBuilder();
+  private static final PageSnapshot PAGE_SNAPSHOT = new PageSnapshot();
 
   GeneratePageObjectTool(BrowserSession session) {
     super(session, "browser_generate_page_object",
@@ -39,7 +39,7 @@ class GeneratePageObjectTool extends McpTool {
     String className = (String) args.get("className");
     String selector = (String) args.get("selector");
     String url = session.getDriver().url();
-    String snapshot = SNAPSHOT_BUILDER.buildSnapshot(
+    String snapshot = PAGE_SNAPSHOT.build(
       session.getDriver(), selector, "assert", true, null);
     return success(
       "PageObject: " + className + "\nURL: " + url + "\nElements:\n" + snapshot);
