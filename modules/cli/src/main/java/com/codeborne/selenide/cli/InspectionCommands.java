@@ -1,6 +1,7 @@
 package com.codeborne.selenide.cli;
 
 import com.codeborne.selenide.SelenideDriver;
+import com.codeborne.selenide.ai.ConsoleLogs;
 import com.codeborne.selenide.ai.Tabs;
 import com.codeborne.selenide.cli.CommandExecutor.Result;
 
@@ -18,11 +19,12 @@ final class InspectionCommands {
   private static final String TAB_USAGE = "usage: tab list|new [url]|select <n>|close [n]";
 
   /** Lower-case names of all commands handled here. */
-  static final Set<String> NAMES = Set.of("tab");
+  static final Set<String> NAMES = Set.of("tab", "console");
 
   private final SelenideDriver driver;
   private final Map<String, Function<Args, String>> handlers = Map.of(
-    "tab", this::tab
+    "tab", this::tab,
+    "console", this::console
   );
 
   InspectionCommands(SelenideDriver driver) {
@@ -49,6 +51,10 @@ final class InspectionCommands {
       case "close" -> Tabs.close(driver.getWebDriver(), args.count() > 2 ? tabIndex(args, 2) : null, null);
       default -> throw new CommandException(TAB_USAGE);
     };
+  }
+
+  private String console(Args args) {
+    return ConsoleLogs.read(driver.getWebDriver(), args.count() > 1 ? args.nth(1).toUpperCase(ROOT) : null);
   }
 
   private static int tabIndex(Args args, int position) {

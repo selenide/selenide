@@ -3,10 +3,14 @@ package com.codeborne.selenide.cli;
 import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.cli.CommandExecutor.Result;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.UnsupportedCommandException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.logging.LogEntry;
+import org.openqa.selenium.logging.LogType;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -99,5 +103,29 @@ class InspectionCommandsTest {
 
     assertThat(result.ok()).isFalse();
     assertThat(result.output()).startsWith("usage: tab");
+  }
+
+  @Test
+  void consoleShowsLogsFilteredByLevel() {
+    when(webDriver.manage().logs().get(LogType.BROWSER).getAll())
+      .thenReturn(List.of(new LogEntry(Level.INFO, 1, "hello"), new LogEntry(Level.SEVERE, 2, "boom")));
+
+    assertThat(run("console").output()).isEqualTo("[INFO] hello\n[SEVERE] boom");
+    assertThat(run("console", "SEVERE").output()).isEqualTo("[SEVERE] boom");
+  }
+
+  @Test
+  void consoleRejectsUnknownLevel() {
+    assertThat(run("console", "bogus").ok()).isFalse();
+  }
+
+  @Test
+  void consoleReportsUnsupportedBrowserAsError() {
+    when(webDriver.manage().logs()).thenThrow(new UnsupportedCommandException("log types not supported"));
+
+    Result result = run("console");
+
+    assertThat(result.ok()).isFalse();
+    assertThat(result.output()).contains("not supported");
   }
 }

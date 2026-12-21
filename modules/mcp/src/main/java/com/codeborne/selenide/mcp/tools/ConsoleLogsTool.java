@@ -1,13 +1,10 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.ConsoleLogs;
 import com.codeborne.selenide.mcp.BrowserSession;
 import io.modelcontextprotocol.spec.McpSchema;
-import org.openqa.selenium.logging.LogEntry;
-import org.openqa.selenium.logging.LogType;
 
-import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 
 class ConsoleLogsTool extends McpTool {
   ConsoleLogsTool(BrowserSession session) {
@@ -33,22 +30,7 @@ class ConsoleLogsTool extends McpTool {
 
   @Override
   McpSchema.CallToolResult execute(Map<String, Object> args) {
-    String levelStr = (String) args.getOrDefault("level", "ALL");
-    Level minLevel = "ALL".equals(levelStr) ? Level.ALL : Level.parse(levelStr);
-    List<LogEntry> entries = session.getDriver().getWebDriver()
-      .manage().logs().get(LogType.BROWSER).getAll();
-    List<LogEntry> filtered = entries.stream()
-      .filter(e -> e.getLevel().intValue() >= minLevel.intValue())
-      .toList();
-    if (filtered.isEmpty()) {
-      return success("No console logs");
-    }
-    StringBuilder sb = new StringBuilder();
-    for (LogEntry entry : filtered) {
-      sb.append("[").append(entry.getLevel().getName()).append("] ")
-        .append(entry.getMessage()).append("\n");
-    }
-    return success(sb.toString().stripTrailing());
+    return success(ConsoleLogs.read(session.getDriver().getWebDriver(), (String) args.getOrDefault("level", "ALL")));
   }
 
   @Override
