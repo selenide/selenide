@@ -18,6 +18,7 @@ sourceSets {
 dependencies {
   implementation project(':modules:core')
   implementation project(':modules:ai-common')
+  implementation project(':modules:proxy')
   runtimeOnly("org.slf4j:slf4j-simple:$slf4jVersion")
 
   testImplementation("org.junit.jupiter:junit-jupiter")

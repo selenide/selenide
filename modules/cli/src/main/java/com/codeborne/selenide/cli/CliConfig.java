@@ -22,6 +22,7 @@ final class CliConfig {
       applyBrowserArg(config, arg);
       applyConnectionArg(config, arg);
       applyPageLoadArg(config, arg);
+      applyProxyArg(config, arg);
       applyCapabilityArg(config, arg);
     }
     return config;
@@ -78,6 +79,18 @@ final class CliConfig {
     }
     else if (arg.startsWith("--downloads-folder=")) {
       config.downloadsFolder(value(arg));
+    }
+  }
+
+  private static void applyProxyArg(SelenideConfig config, String arg) {
+    if (arg.equals("--proxy-enabled")) {
+      config.proxyEnabled(true);
+    }
+    else if (arg.startsWith("--proxy-host=")) {
+      config.proxyHost(value(arg));
+    }
+    else if (arg.startsWith("--proxy-port=")) {
+      config.proxyPort((int) longValue(arg));
     }
   }
 

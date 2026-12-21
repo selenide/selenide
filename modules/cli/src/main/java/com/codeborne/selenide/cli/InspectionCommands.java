@@ -3,9 +3,12 @@ package com.codeborne.selenide.cli;
 import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.ai.ConsoleLogs;
 import com.codeborne.selenide.ai.LocatorSuggestions;
+import com.codeborne.selenide.ai.NetworkLog;
 import com.codeborne.selenide.ai.PageSnapshot;
 import com.codeborne.selenide.ai.Tabs;
 import com.codeborne.selenide.cli.CommandExecutor.Result;
+
+import de.sstoehr.harreader.model.HarEntry;
 
 import java.util.List;
 import java.util.Map;
@@ -21,17 +24,19 @@ import static java.util.Locale.ROOT;
 final class InspectionCommands {
   private static final List<String> SNAPSHOT_MODES = List.of("action", "assert", "full");
   private static final PageSnapshot PAGE_SNAPSHOT = new PageSnapshot();
+  private static final String PROXY_DISABLED = "Network capture requires --proxy-enabled: selenide open --proxy-enabled <url>";
   private static final String TAB_USAGE = "usage: tab list|new [url]|select <n>|close [n]";
 
   /** Lower-case names of all commands handled here. */
-  static final Set<String> NAMES = Set.of("tab", "console", "snapshot", "locator");
+  static final Set<String> NAMES = Set.of("tab", "console", "snapshot", "locator", "network");
 
   private final SelenideDriver driver;
   private final Map<String, Function<Args, String>> handlers = Map.of(
     "tab", this::tab,
     "console", this::console,
     "snapshot", this::snapshot,
-    "locator", this::locator
+    "locator", this::locator,
+    "network", this::network
   );
 
   InspectionCommands(SelenideDriver driver) {
@@ -96,6 +101,17 @@ final class InspectionCommands {
 
   private String locator(Args args) {
     return LocatorSuggestions.suggest(driver.$(Locator.parse(args.selectorRest()).by()));
+  }
+
+  private String network(Args args) {
+    List<HarEntry> entries = NetworkLog.entries(NetworkLog.requireProxy(driver, PROXY_DISABLED).getProxy());
+    if (args.count() < 2) {
+      return NetworkLog.list(entries, null, true);
+    }
+    String argument = args.rest(1);
+    return argument.chars().allMatch(Character::isDigit)
+      ? NetworkLog.detail(entries, Integer.parseInt(argument))
+      : NetworkLog.list(entries, argument, true);
   }
 
   private static int snapshotDepth(String depth) {

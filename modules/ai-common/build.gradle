@@ -3,6 +3,7 @@
 
 dependencies {
   api project(':modules:core')
+  api project(':modules:proxy')
 
   testImplementation("org.junit.jupiter:junit-jupiter")
   testImplementation("org.assertj:assertj-core:$assertjVersion") { transitive = false }

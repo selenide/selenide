@@ -1,9 +1,14 @@
 package com.codeborne.selenide.cli;
 
+import com.browserup.bup.BrowserUpProxy;
 import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.cli.CommandExecutor.Result;
+import com.codeborne.selenide.proxy.SelenideProxyServer;
+import de.sstoehr.harreader.model.Har;
+import de.sstoehr.harreader.model.HarEntry;
+import de.sstoehr.harreader.model.HarLog;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.UnsupportedCommandException;
@@ -15,6 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.logging.Level;
 
+import static com.codeborne.selenide.cli.HarEntryTestFactory.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -205,5 +211,54 @@ class InspectionCommandsTest {
 
     assertThat(result.ok()).isFalse();
     assertThat(result.output()).isEqualTo("Element not found {#nope}");
+  }
+
+  @Test
+  void networkListsRequestsWithIndex() {
+    withHar(entry("https://a.test/1", 200), entry("https://b.test/api", 404));
+
+    assertThat(run("network").output())
+      .contains("[0] GET https://a.test/1 -> 200")
+      .contains("[1] GET https://b.test/api -> 404");
+    assertThat(run("network", "api").output()).isEqualTo("[1] GET https://b.test/api -> 404 - 0ms");
+  }
+
+  @Test
+  void networkShowsDetailsByIndex() {
+    withHar(entry("https://a.test/1", 200), entry("https://b.test/api", 404));
+
+    assertThat(run("network", "1").output()).contains("GET https://b.test/api").contains("Status: 404");
+  }
+
+  @Test
+  void networkRejectsOutOfRangeIndex() {
+    withHar(entry("https://a.test/1", 200));
+
+    Result result = run("network", "99");
+
+    assertThat(result.ok()).isFalse();
+    assertThat(result.output()).isEqualTo("No network request #99 (0..0)");
+  }
+
+  @Test
+  void networkExplainsHowToEnableTheProxy() {
+    when(driver.getProxy()).thenThrow(new IllegalStateException("Proxy server is not enabled."));
+
+    Result result = run("network");
+
+    assertThat(result.ok()).isFalse();
+    assertThat(result.output()).contains("--proxy-enabled");
+  }
+
+  private void withHar(HarEntry... entries) {
+    SelenideProxyServer proxy = mock();
+    BrowserUpProxy browserUpProxy = mock();
+    when(driver.getProxy()).thenReturn(proxy);
+    when(proxy.getProxy()).thenReturn(browserUpProxy);
+    Har har = new Har();
+    HarLog log = new HarLog();
+    log.setEntries(List.of(entries));
+    har.setLog(log);
+    when(browserUpProxy.getHar()).thenReturn(har);
   }
 }

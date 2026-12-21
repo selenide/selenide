@@ -1,12 +1,10 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.NetworkLog;
 import com.codeborne.selenide.mcp.BrowserSession;
 import com.codeborne.selenide.proxy.SelenideProxyServer;
-import de.sstoehr.harreader.model.HarEntry;
-import de.sstoehr.harreader.model.HarHeader;
 import io.modelcontextprotocol.spec.McpSchema;
 
-import java.util.List;
 import java.util.Map;
 
 class NetworkRequestTool extends McpTool {
@@ -36,38 +34,6 @@ class NetworkRequestTool extends McpTool {
     if (pattern == null || pattern.isEmpty()) {
       throw new IllegalArgumentException("'urlPattern' is required");
     }
-    List<HarEntry> entries = NetworkRequestsTool.harEntries(proxy.getProxy());
-    HarEntry match = null;
-    for (int i = entries.size() - 1; i >= 0; i--) {
-      String url = entries.get(i).getRequest().getUrl();
-      if (url != null && url.contains(pattern)) {
-        match = entries.get(i);
-        break;
-      }
-    }
-    if (match == null) {
-      throw new IllegalArgumentException("No network request matching: " + pattern);
-    }
-    return success(format(match));
-  }
-
-  private static String format(HarEntry e) {
-    StringBuilder out = new StringBuilder();
-    out.append(NetworkRequestsTool.nullToDash(e.getRequest().getMethod())).append(' ')
-      .append(e.getRequest().getUrl()).append('\n');
-    out.append("Status: ").append(e.getResponse().getStatus()).append(' ')
-      .append(NetworkRequestsTool.nullToDash(e.getResponse().getStatusText())).append('\n');
-    out.append("Duration: ").append(e.getTime() != null ? (long) e.getTime() : 0L).append("ms\n");
-    out.append("Request headers:\n");
-    appendHeaders(out, e.getRequest().getHeaders());
-    out.append("Response headers:\n");
-    appendHeaders(out, e.getResponse().getHeaders());
-    return out.toString().trim();
-  }
-
-  private static void appendHeaders(StringBuilder out, List<HarHeader> headers) {
-    for (HarHeader h : headers) {
-      out.append("  ").append(h.getName()).append(": ").append(h.getValue()).append('\n');
-    }
+    return success(NetworkLog.detail(NetworkLog.latestMatching(NetworkLog.entries(proxy.getProxy()), pattern)));
   }
 }
