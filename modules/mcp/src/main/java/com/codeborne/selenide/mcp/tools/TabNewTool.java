@@ -1,9 +1,8 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.Tabs;
 import com.codeborne.selenide.mcp.BrowserSession;
 import io.modelcontextprotocol.spec.McpSchema;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WindowType;
 
 import java.util.Map;
 
@@ -27,12 +26,6 @@ class TabNewTool extends McpTool {
 
   @Override
   McpSchema.CallToolResult execute(Map<String, Object> args) {
-    String url = (String) args.get("url");
-    WebDriver driver = session.getDriver().getWebDriver();
-    driver.switchTo().newWindow(WindowType.TAB);
-    if (url != null && !url.isEmpty()) {
-      session.getDriver().open(url);
-    }
-    return success("Opened new tab" + (url != null ? " at " + url : ""));
+    return success(Tabs.open(session.getDriver(), (String) args.get("url")));
   }
 }

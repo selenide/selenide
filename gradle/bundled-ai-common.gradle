@@ -1,0 +1,11 @@
+// modules/ai-common is not published: its classes are bundled into the fat jar (shadowJar) of the applying module.
+// So the published POM must not list it as a dependency.
+publishing {
+  publications.withType(MavenPublication).configureEach {
+    pom.withXml {
+      asNode().dependencies.dependency
+        .findAll { it.artifactId.text() == 'ai-common' }
+        .each { it.parent().remove(it) }
+    }
+  }
+}

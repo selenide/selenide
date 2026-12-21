@@ -24,10 +24,12 @@ final class SelenideExecutor implements CommandExecutor {
   private final CommandInterpreter interpreter;
   private final Recorder recorder = new Recorder();
   private final CodeGenerator codeGenerator = new CodeGenerator();
+  private final InspectionCommands inspections;
 
   SelenideExecutor(SelenideConfig config) {
     this.driver = new SelenideDriver(config);
     this.interpreter = new CommandInterpreter(driver);
+    this.inspections = new InspectionCommands(driver);
     SelenideLogger.addListener(LISTENER, recorder);
   }
 
@@ -41,7 +43,7 @@ final class SelenideExecutor implements CommandExecutor {
       case "save" -> save(parsed);
       case "undo" -> undo();
       case "reset" -> reset();
-      default -> runAction(parsed);
+      default -> InspectionCommands.NAMES.contains(parsed.command()) ? inspections.execute(parsed) : runAction(parsed);
     };
   }
 
@@ -122,7 +124,7 @@ final class SelenideExecutor implements CommandExecutor {
     }
   }
 
-  private static String firstLine(Throwable e) {
+  static String firstLine(Throwable e) {
     String message = e.getMessage();
     if (message == null) {
       return e.getClass().getSimpleName();

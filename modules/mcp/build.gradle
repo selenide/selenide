@@ -9,6 +9,7 @@ ext {
 
 dependencies {
   implementation project(':modules:core')
+  implementation project(':modules:ai-common')
   implementation project(':modules:proxy')
 
   implementation "io.modelcontextprotocol.sdk:mcp:$mcpSdkVersion"
@@ -45,3 +46,4 @@ tasks.named('test') {
 }
 
 apply from: rootProject.file('gradle/publish-module.gradle')
+apply from: rootProject.file('gradle/bundled-ai-common.gradle')

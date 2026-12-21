@@ -5,6 +5,7 @@ import com.codeborne.selenide.SelenideConfig;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -111,7 +112,8 @@ public final class SelenideCli {
 
   private static boolean isKnownCommand(String command) {
     String normalized = command.toLowerCase(Locale.ROOT);
-    return META_COMMANDS.contains(normalized) || CommandInterpreter.commandNames().contains(normalized);
+    return META_COMMANDS.contains(normalized) || InspectionCommands.NAMES.contains(normalized)
+      || CommandInterpreter.commandNames().contains(normalized);
   }
 
   private static void runDaemon(String session, List<String> configFlags) {
@@ -149,7 +151,9 @@ public final class SelenideCli {
    * can verify both front-ends cover the shared browser-action catalog.
    */
   public static Set<String> commandNames() {
-    return CommandInterpreter.commandNames();
+    Set<String> names = new HashSet<>(CommandInterpreter.commandNames());
+    names.addAll(InspectionCommands.NAMES);
+    return Set.copyOf(names);
   }
 
   static String version() {
