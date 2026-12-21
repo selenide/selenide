@@ -49,6 +49,54 @@ class SelenideCliIntegrationTest {
     }
   }
 
+  @Test
+  void inspectionCommandsReadThePageAndAreNotRecorded() throws IOException {
+    Path page = Files.createTempFile("selenide-cli", ".html");
+    Files.writeString(page, "<html><head><title>Inspect</title></head><body><button id='go'>Go</button></body></html>", UTF_8);
+    String session = "itest-inspect-" + System.nanoTime();
+
+    try {
+      assertThat(cli("-s", session, "open", "--headless", "--browser=chrome", page.toUri().toString())).isZero();
+
+      assertThat(capture("-s", session, "tab", "list").out).contains("title=\"Inspect\"").contains("(active)");
+      assertThat(capture("-s", session, "console").exitCode).isZero();
+      assertThat(capture("-s", session, "snapshot").out).contains("Go");
+      assertThat(capture("-s", session, "locator", "#go").out).contains("Recommended:").contains("#go");
+      assertThat(cli("-s", session, "click", "#go")).isZero();
+
+      assertThat(capture("-s", session, "code").out)
+        .contains("$(\"#go\").click();")
+        .doesNotContain("snapshot", "locator", "console", "tab");
+    }
+    finally {
+      cli("-s", session, "close");
+      Files.deleteIfExists(page);
+    }
+  }
+
+  @Test
+  void networkCommandRequiresProxyAndListsRequestsWhenEnabled() throws IOException {
+    Path page = Files.createTempFile("selenide-cli", ".html");
+    Files.writeString(page, "<html><body>hi</body></html>", UTF_8);
+    String withoutProxy = "itest-noproxy-" + System.nanoTime();
+    String withProxy = "itest-proxy-" + System.nanoTime();
+
+    try {
+      assertThat(cli("-s", withoutProxy, "open", "--headless", "--browser=chrome", page.toUri().toString())).isZero();
+      Captured disabled = capture("-s", withoutProxy, "network");
+      assertThat(disabled.exitCode).isNotZero();
+      assertThat(disabled.err).contains("--proxy-enabled");
+
+      assertThat(cli("-s", withProxy, "open", "--headless", "--browser=chrome", "--proxy-enabled", "about:blank")).isZero();
+      assertThat(capture("-s", withProxy, "network").exitCode).isZero();
+    }
+    finally {
+      cli("-s", withoutProxy, "close");
+      cli("-s", withProxy, "close");
+      Files.deleteIfExists(page);
+    }
+  }
+
   private static int cli(String... args) {
     return capture(args).exitCode;
   }

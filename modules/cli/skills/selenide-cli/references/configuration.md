@@ -28,6 +28,8 @@ selenide open [flags] <url>
 | `--reports-folder=<dir>` | where `screenshot` writes PNGs and HTML page dumps |
 | `--downloads-folder=<dir>` | download target folder |
 | `--capability=<name>=<value>` | WebDriver capability; repeatable (see below) |
+| `--proxy-enabled` | start the Selenide proxy; required by `network` (captures the browser's HTTP traffic) |
+| `--proxy-host=<host>` / `--proxy-port=<port>` | proxy host / port (default: automatic) |
 
 Top-level: `--version` / `-v`, `--help` / `-h`. Session: `-s <name>` / `--session <name>`.
 
