@@ -27,23 +27,32 @@ final class SelenideExecutor implements CommandExecutor {
   private final CodeGenerator codeGenerator = new CodeGenerator();
   private final InspectionCommands inspections;
 
+  private final boolean captureNetwork;
+  private boolean networkCaptureStarted;
+
   SelenideExecutor(SelenideConfig config) {
-    this.driver = new SelenideDriver(config);
+    this(new SelenideDriver(config), config.proxyEnabled());
+  }
+
+  SelenideExecutor(SelenideDriver driver, boolean captureNetwork) {
+    this.driver = driver;
+    this.captureNetwork = captureNetwork;
     this.interpreter = new CommandInterpreter(driver);
     this.inspections = new InspectionCommands(driver);
     SelenideLogger.addListener(LISTENER, recorder);
-    if (config.proxyEnabled()) {
-      startNetworkCapture();
-    }
   }
 
   /**
-   * Launches the browser (and its proxy) right away, so that headers of every request, including the very first
-   * navigation, get recorded for the {@code network} command.
+   * Before the first browser command, launches the browser (and its proxy) and starts a HAR recording headers,
+   * so that every request, including the very first navigation, shows up in the {@code network} command.
+   * Not done in the constructor: browser start-up must not delay the daemon's readiness.
    */
-  private void startNetworkCapture() {
-    driver.getAndCheckWebDriver();
-    NetworkLog.startCapture(driver.getProxy().getProxy());
+  private void ensureNetworkCapture() {
+    if (captureNetwork && !networkCaptureStarted) {
+      driver.getAndCheckWebDriver();
+      NetworkLog.startCapture(driver.getProxy().getProxy());
+      networkCaptureStarted = true;
+    }
   }
 
   @Override
@@ -56,8 +65,18 @@ final class SelenideExecutor implements CommandExecutor {
       case "save" -> save(parsed);
       case "undo" -> undo();
       case "reset" -> reset();
-      default -> InspectionCommands.NAMES.contains(parsed.command()) ? inspections.execute(parsed) : runAction(parsed);
+      default -> browserCommand(parsed);
     };
+  }
+
+  private Result browserCommand(Args parsed) {
+    try {
+      ensureNetworkCapture();
+    }
+    catch (RuntimeException e) {
+      return Result.error(firstLine(e));
+    }
+    return InspectionCommands.NAMES.contains(parsed.command()) ? inspections.execute(parsed) : runAction(parsed);
   }
 
   private Result runAction(Args args) {

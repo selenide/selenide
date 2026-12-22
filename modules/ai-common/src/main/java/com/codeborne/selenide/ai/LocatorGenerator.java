@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 public class LocatorGenerator {
   private static final String STABLE = "stable";
-  private static final Pattern CSS_IDENTIFIER = Pattern.compile("-?[A-Za-z_][A-Za-z0-9_-]*");
+  private static final Pattern CSS_IDENTIFIER = Pattern.compile("(--|-?[A-Za-z_\\u0080-\\uFFFF])[A-Za-z0-9_\\u0080-\\uFFFF-]*");
 
   public record RankedLocator(String code, String strategy, String confidence) { }
 

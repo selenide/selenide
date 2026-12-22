@@ -71,4 +71,11 @@ class LocatorGeneratorTest {
       .contains("$(\"div.btn\")")
       .noneMatch(code -> code.contains("w-1/2"));
   }
+
+  @Test
+  void keepsClassesThatAreValidCssIdentifiers() {
+    Map<String, Object> element = Map.of("tag", "div", "classes", List.of("--active", "résumé", "_x-1"));
+
+    assertThat(generator.rank(element).get(0).code()).isEqualTo("$(\"div.--active.résumé._x-1\")");
+  }
 }
