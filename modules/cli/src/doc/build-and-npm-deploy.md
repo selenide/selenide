@@ -132,11 +132,12 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// The single fat JAR bundled in this package.
+// The fat JAR matching this package's version (jar/ may contain other versions, e.g. left over from older installs).
 const jarDir = path.join(__dirname, '..', 'jar');
-const jar = fs.readdirSync(jarDir).find((f) => f.endsWith('.jar'));
-if (!jar) {
-  console.error('selenide-cli: bundled JAR not found in ' + jarDir);
+const version = require('../package.json').version;
+const jar = 'selenide-cli-' + version + '.jar';
+if (!fs.existsSync(path.join(jarDir, jar))) {
+  console.error('selenide-cli: bundled JAR ' + jar + ' not found in ' + jarDir);
   process.exit(1);
 }
 
