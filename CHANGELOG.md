@@ -1,7 +1,17 @@
 # Changelog
 
 =======
-## 7.19.3 (25.12.2026)
+## 7.19.4 (22.12.2026)
+* Selenide CLI: add tabs, console logs, DOM snapshot, network inspection and locator suggestions (#3532) (#3533) (#3534)
+* bump Selenium from 4.54.0 to 4.55.0 (CDP 158.0 -> 159.0)                                       (#3519)
+* bump Appium from 11.0.0 to 11.1.0                                                              (#3515)
+* bump LittleProxy from 2.9.1 to 2.13.0                                                          (#3516) (#3525)
+
+See https://github.com/selenide/selenide/milestone/250?closed=1
+
+
+=======
+## 7.19.3 (25.11.2026)
 * publish Selenide MCP server to MCP Registry as org.selenide/mcp             (#3504)
 * bump Selenium from 4.53.0 to 4.54.0                                         (#3503)
 * deprecate unused class `HttpClientTimeouts`                                 (#3508)
