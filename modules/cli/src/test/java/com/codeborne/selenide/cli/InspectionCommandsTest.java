@@ -261,4 +261,16 @@ class InspectionCommandsTest {
     har.setLog(log);
     when(browserUpProxy.getHar()).thenReturn(har);
   }
+
+  @Test
+  void locatorSurvivesSelenideAssertionErrors() {
+    SelenideElement element = mock();
+    when(element.getTagName()).thenThrow(new AssertionError("Element not found {#nope}\nScreenshot: file:/x"));
+    when(driver.$(By.cssSelector("#nope"))).thenReturn(element);
+
+    Result result = run("locator", "#nope");
+
+    assertThat(result.ok()).isFalse();
+    assertThat(result.output()).isEqualTo("Element not found {#nope}");
+  }
 }

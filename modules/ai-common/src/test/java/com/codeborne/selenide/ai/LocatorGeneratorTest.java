@@ -48,4 +48,27 @@ class LocatorGeneratorTest {
     List<LocatorGenerator.RankedLocator> locators = generator.rank(element);
     assertThat(locators).anyMatch(l -> l.code().contains("byText"));
   }
+
+  @Test
+  void usesAttributeSelectorWhenIdHasCssMetacharacters() {
+    Map<String, Object> element = Map.of("tag", "div", "id", "a.b");
+
+    assertThat(generator.rank(element).get(0).code()).isEqualTo("$(\"[id='a.b']\")");
+  }
+
+  @Test
+  void escapesQuotesInNameForCssAndJava() {
+    Map<String, Object> element = Map.of("tag", "input", "name", "it's");
+
+    assertThat(generator.rank(element).get(0).code()).isEqualTo("$(\"input[name='it\\\\'s']\")");
+  }
+
+  @Test
+  void skipsClassesThatAreNotPlainCssIdentifiers() {
+    Map<String, Object> element = Map.of("tag", "div", "classes", List.of("btn", "w-1/2"));
+
+    assertThat(generator.rank(element)).extracting(LocatorGenerator.RankedLocator::code)
+      .contains("$(\"div.btn\")")
+      .noneMatch(code -> code.contains("w-1/2"));
+  }
 }

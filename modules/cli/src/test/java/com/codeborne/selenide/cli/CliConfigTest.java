@@ -151,4 +151,14 @@ class CliConfigTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("--proxy-port");
   }
+
+  @Test
+  void rejectsProxyPortOutOfRange() {
+    assertThatThrownBy(() -> CliConfig.toConfig(new String[]{"--proxy-port=4294975377"}))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("--proxy-port");
+    assertThatThrownBy(() -> CliConfig.toConfig(new String[]{"--proxy-port=70000"}))
+      .isInstanceOf(IllegalArgumentException.class);
+    assertThat(CliConfig.toConfig(new String[]{"--proxy-port=0"}).proxyPort()).isZero();
+  }
 }

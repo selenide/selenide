@@ -1,6 +1,7 @@
 package com.codeborne.selenide.ai;
 
 import com.browserup.bup.BrowserUpProxy;
+import com.browserup.bup.proxy.CaptureType;
 import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.proxy.SelenideProxyServer;
 import de.sstoehr.harreader.model.Har;
@@ -34,12 +35,21 @@ public final class NetworkLog {
   }
 
   /**
-   * Starts capturing (if not started yet) and returns everything captured so far.
+   * Starts a fresh HAR that records request/response headers too (BrowserUp captures none by default,
+   * and fixes the captured types when the HAR is started).
+   */
+  public static void startCapture(BrowserUpProxy proxy) {
+    proxy.enableHarCaptureTypes(CaptureType.REQUEST_HEADERS, CaptureType.RESPONSE_HEADERS);
+    proxy.newHar("selenide");
+  }
+
+  /**
+   * Returns everything captured so far (starting the capture first, if it was not started yet).
    */
   public static List<HarEntry> entries(BrowserUpProxy proxy) {
     Har har = proxy.getHar();
     if (har == null) {
-      proxy.newHar("selenide");
+      startCapture(proxy);
       return List.of();
     }
     return har.getLog().getEntries();

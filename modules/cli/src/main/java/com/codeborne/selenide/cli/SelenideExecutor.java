@@ -2,6 +2,7 @@ package com.codeborne.selenide.cli;
 
 import com.codeborne.selenide.SelenideConfig;
 import com.codeborne.selenide.SelenideDriver;
+import com.codeborne.selenide.ai.NetworkLog;
 import com.codeborne.selenide.logevents.SelenideLogger;
 
 import java.io.IOException;
@@ -31,6 +32,18 @@ final class SelenideExecutor implements CommandExecutor {
     this.interpreter = new CommandInterpreter(driver);
     this.inspections = new InspectionCommands(driver);
     SelenideLogger.addListener(LISTENER, recorder);
+    if (config.proxyEnabled()) {
+      startNetworkCapture();
+    }
+  }
+
+  /**
+   * Launches the browser (and its proxy) right away, so that headers of every request, including the very first
+   * navigation, get recorded for the {@code network} command.
+   */
+  private void startNetworkCapture() {
+    driver.getAndCheckWebDriver();
+    NetworkLog.startCapture(driver.getProxy().getProxy());
   }
 
   @Override

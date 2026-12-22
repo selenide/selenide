@@ -48,7 +48,7 @@ final class InspectionCommands {
     try {
       return Result.ok(handlers.get(args.command()).apply(args));
     }
-    catch (RuntimeException e) {
+    catch (RuntimeException | AssertionError e) {
       return Result.error(SelenideExecutor.firstLine(e));
     }
   }

@@ -1,18 +1,21 @@
 package com.codeborne.selenide.ai;
 
 import com.browserup.bup.BrowserUpProxy;
+import com.browserup.bup.proxy.CaptureType;
 import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.proxy.SelenideProxyServer;
 import de.sstoehr.harreader.model.Har;
 import de.sstoehr.harreader.model.HarEntry;
 import de.sstoehr.harreader.model.HarLog;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.util.List;
 
 import static com.codeborne.selenide.ai.HarEntryTestFactory.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -68,6 +71,18 @@ class NetworkLogTest {
     assertThat(NetworkLog.entries(proxy)).isEmpty();
 
     verify(proxy).newHar("selenide");
+    verify(proxy).enableHarCaptureTypes(CaptureType.REQUEST_HEADERS, CaptureType.RESPONSE_HEADERS);
+  }
+
+  @Test
+  void startCaptureRecordsHeadersInAFreshHar() {
+    BrowserUpProxy proxy = mock();
+
+    NetworkLog.startCapture(proxy);
+
+    InOrder inOrder = inOrder(proxy);
+    inOrder.verify(proxy).enableHarCaptureTypes(CaptureType.REQUEST_HEADERS, CaptureType.RESPONSE_HEADERS);
+    inOrder.verify(proxy).newHar("selenide");
   }
 
   @Test

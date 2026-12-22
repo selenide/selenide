@@ -90,7 +90,7 @@ final class CliConfig {
       config.proxyHost(value(arg));
     }
     else if (arg.startsWith("--proxy-port=")) {
-      config.proxyPort((int) longValue(arg));
+      config.proxyPort(portValue(arg));
     }
   }
 
@@ -150,6 +150,14 @@ final class CliConfig {
 
   private static String value(String arg) {
     return arg.substring(arg.indexOf('=') + 1);
+  }
+
+  private static int portValue(String arg) {
+    long port = longValue(arg);
+    if (port < 0 || port > 65535) {
+      throw new IllegalArgumentException("invalid value for '--proxy-port': '" + value(arg) + "' (expected 0..65535)");
+    }
+    return (int) port;
   }
 
   private static long longValue(String arg) {
