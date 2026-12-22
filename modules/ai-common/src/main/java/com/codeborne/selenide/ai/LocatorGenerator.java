@@ -64,10 +64,10 @@ public class LocatorGenerator {
 
   /** Escapes a value for use inside a single-quoted CSS string. */
   private static String cssString(String value) {
-    return value.replace("\\", "\\\\").replace("'", "\\'");
+    return value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\A ").replace("\r", "\\D ");
   }
 
   private static String escape(String value) {
-    return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
   }
 }

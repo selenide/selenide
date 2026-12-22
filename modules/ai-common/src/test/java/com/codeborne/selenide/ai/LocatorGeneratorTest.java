@@ -78,4 +78,26 @@ class LocatorGeneratorTest {
 
     assertThat(generator.rank(element).get(0).code()).isEqualTo("$(\"div.--active.résumé._x-1\")");
   }
+
+  @Test
+  void escapesLineBreaksInIdForCssAndJava() {
+    Map<String, Object> element = Map.of("tag", "div", "id", "a\nb");
+
+    assertThat(generator.rank(element).get(0).code()).isEqualTo("$(\"[id='a\\\\A b']\")");
+  }
+
+  @Test
+  void escapesLineBreaksInNameForCssAndJava() {
+    Map<String, Object> element = Map.of("tag", "input", "name", "x\ry");
+
+    assertThat(generator.rank(element).get(0).code()).isEqualTo("$(\"input[name='x\\\\D y']\")");
+  }
+
+  @Test
+  void escapesLineBreaksInTextAndTestIdForJava() {
+    Map<String, Object> element = Map.of("tag", "p", "text", "line1\nline2", "testId", "t\r1");
+
+    assertThat(generator.rank(element)).extracting(LocatorGenerator.RankedLocator::code)
+      .contains("$(byText(\"line1\\nline2\"))", "$(byAttribute(\"data-test-id\", \"t\\r1\"))");
+  }
 }
