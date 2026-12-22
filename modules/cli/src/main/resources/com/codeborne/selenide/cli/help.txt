@@ -28,6 +28,15 @@ Commands (recorded):
 Selectors: CSS by default; use prefixes  text=<text>  or  xpath=<expr>  (or //... for xpath).
 Values with spaces may be wrapped in double quotes: setValue #q "hello world"
 
+Inspection commands (not recorded):
+  tab list | new [url] | select <n> | close [n]   manage browser tabs (0-based index)
+  console [ALL|SEVERE|WARNING|INFO]               browser console log (Chromium only)
+  snapshot [--mode=action|assert|full] [--all] [--depth=<n>] [selector]
+                                                  compact text snapshot of the page
+  locator <sel>                                   ranked Selenide locators for an element
+  network [urlPattern]                            list captured requests (needs open --proxy-enabled)
+  network <n>                                     details of request #n
+
 Meta commands (not recorded):
   code            print the generated Selenide code so far
   save <file>     write the generated code to a file

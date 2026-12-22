@@ -17,6 +17,8 @@ sourceSets {
 
 dependencies {
   implementation project(':modules:core')
+  implementation project(':modules:ai-common')
+  implementation project(':modules:proxy')
   runtimeOnly("org.slf4j:slf4j-simple:$slf4jVersion")
 
   testImplementation("org.junit.jupiter:junit-jupiter")
@@ -52,3 +54,4 @@ tasks.register('runCli', JavaExec) {
 }
 
 apply from: rootProject.file('gradle/publish-module.gradle')
+apply from: rootProject.file('gradle/bundled-ai-common.gradle')

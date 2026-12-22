@@ -80,6 +80,21 @@ Look at the `.png` only when layout or visual state matters. Also prefer the `.h
 `curl` does not run JavaScript, so for client-rendered pages it may return only an empty app shell,
 while the screenshot `.html` contains the content actually rendered in the browser.
 
+### Inspecting the page (not recorded)
+
+```bash
+selenide snapshot                    # compact JSON snapshot of the page: elements, texts, selectors
+selenide snapshot --mode=action "#form"   # only interactive elements inside #form
+selenide locator "#submit"           # ranked Selenide locators for an element
+selenide console SEVERE              # browser console errors (Chromium only)
+selenide tab list                    # tab new [url] | tab select <n> | tab close [n]
+selenide network                     # captured requests; `network <n>` = details (needs open --proxy-enabled)
+```
+
+Prefer `snapshot` over the screenshot `.html` dump when you need to find elements: it is much
+smaller. These commands are not recorded. Note that `tab new|select|close` change which tab later
+actions run in, but no `switchTo()` is generated: add it by hand if the recorded test must use several tabs.
+
 ### Assertions
 
 ```bash
@@ -138,6 +153,7 @@ selenide open --headless https://example.com
 selenide open --browser-size=1920x1080 https://example.com
 selenide open --base-url=https://example.com /login    # relative path resolved against base-url
 selenide open --remote=http://localhost:4444/wd/hub https://example.com   # Selenium Grid
+selenide open --proxy-enabled https://example.com      # lets `selenide network` list requests
 selenide --version
 ```
 
@@ -172,10 +188,10 @@ $(byText("You logged into a secure area!")).shouldBe(visible);
 ## Notes vs. playwright-cli
 
 Same architecture (per-invocation client + persistent daemon, named sessions, `list`/`close-all`).
-Selenide CLI intentionally does **not** (yet) provide: page snapshots with element refs (but see
-[Reading page content](#reading-page-content) for the HTML dump), tabs,
-network mocking/inspection, tracing, video, or storage-state commands. Element targeting is by
-selector (CSS / `text=` / `xpath=`), not by snapshot ref.
+Selenide CLI intentionally does **not** (yet) provide: network mocking, tracing, video, or
+storage-state commands. Page `snapshot`, tabs, console and network inspection exist (see
+[Inspecting the page](#inspecting-the-page-not-recorded)), but element targeting is by selector
+(CSS / `text=` / `xpath=`), not by snapshot ref.
 
 ## Specific tasks
 

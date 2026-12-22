@@ -1,11 +1,13 @@
-package com.codeborne.selenide.mcp;
+package com.codeborne.selenide.ai;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public class LocatorGenerator {
   private static final String STABLE = "stable";
+  private static final Pattern CSS_IDENTIFIER = Pattern.compile("(--|-?[A-Za-z_\\u0080-\\uFFFF])[A-Za-z0-9_\\u0080-\\uFFFF-]*");
 
   public record RankedLocator(String code, String strategy, String confidence) { }
 
@@ -22,18 +24,19 @@ public class LocatorGenerator {
     }
     String id = (String) element.get("id");
     if (id != null) {
-      locators.add(new RankedLocator(
-        "$(\"#" + escape(id) + "\")", "id", STABLE));
+      String css = isCssIdentifier(id) ? "#" + id : "[id='" + cssString(id) + "']";
+      locators.add(new RankedLocator("$(\"" + escape(css) + "\")", "id", STABLE));
     }
     String name = (String) element.get("name");
     if (name != null) {
       locators.add(new RankedLocator(
-        "$(\"" + tag + "[name='" + escape(name) + "']\")",
+        "$(\"" + tag + escape("[name='" + cssString(name) + "']") + "\")",
         "name", STABLE));
     }
     @SuppressWarnings("unchecked")
-    List<String> classes = (List<String>) element.get("classes");
-    if (classes != null && !classes.isEmpty()) {
+    List<String> classes = ((List<String>) element.getOrDefault("classes", List.of())).stream()
+      .filter(LocatorGenerator::isCssIdentifier).toList();
+    if (!classes.isEmpty()) {
       locators.add(new RankedLocator(
         "$(\"" + tag + "." + String.join(".", classes) + "\")",
         "css", "medium"));
@@ -55,7 +58,17 @@ public class LocatorGenerator {
     return locators.isEmpty() ? null : locators.get(0).code();
   }
 
+  private static boolean isCssIdentifier(String value) {
+    return CSS_IDENTIFIER.matcher(value).matches();
+  }
+
+  /** Escapes a value for use inside a single-quoted CSS string. */
+  private static String cssString(String value) {
+    return value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\A ").replace("\r", "\\D ")
+      .replace("\f", "\\C ");
+  }
+
   private static String escape(String value) {
-    return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\f", "\\f");
   }
 }

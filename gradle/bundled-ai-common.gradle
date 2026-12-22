@@ -1,0 +1,16 @@
+// modules/ai-common is not published: its classes are bundled into the fat jar (shadowJar) of the applying module.
+// So the published POM (and Gradle module metadata) must not list it as a dependency.
+publishing {
+  publications.withType(MavenPublication).configureEach {
+    pom.withXml {
+      asNode().dependencies.dependency
+        .findAll { it.artifactId.text() == 'ai-common' }
+        .each { it.parent().remove(it) }
+    }
+  }
+}
+
+// Gradle module metadata (*.module) would still declare the unpublished dependency.
+tasks.withType(GenerateModuleMetadata).configureEach {
+  enabled = false
+}

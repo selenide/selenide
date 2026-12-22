@@ -1,13 +1,14 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.PageSnapshot;
 import com.codeborne.selenide.mcp.BrowserSession;
-import com.codeborne.selenide.mcp.SnapshotBuilder;
+
 import io.modelcontextprotocol.spec.McpSchema;
 
 import java.util.Map;
 
 class SnapshotTool extends McpTool {
-  private static final SnapshotBuilder SNAPSHOT_BUILDER = new SnapshotBuilder();
+  private static final PageSnapshot PAGE_SNAPSHOT = new PageSnapshot();
 
   SnapshotTool(BrowserSession session) {
     super(session, "browser_snapshot",
@@ -51,7 +52,7 @@ class SnapshotTool extends McpTool {
       || Boolean.TRUE.equals(visibleOnlyRaw);
     Number maxDepthRaw = (Number) args.get("maxDepth");
     Integer maxDepth = maxDepthRaw != null ? maxDepthRaw.intValue() : null;
-    String result = SNAPSHOT_BUILDER.buildSnapshot(
+    String result = PAGE_SNAPSHOT.build(
       session.getDriver(), selector, mode, visibleOnly, maxDepth);
     return success(result);
   }

@@ -1,0 +1,11 @@
+// Code shared by selenide-cli and selenide-mcp (AI agent front-ends).
+// Not published: it is bundled into the fat jars of both modules.
+
+dependencies {
+  api project(':modules:core')
+  api project(':modules:proxy')
+
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testImplementation("org.assertj:assertj-core:$assertjVersion") { transitive = false }
+  testImplementation("org.mockito:mockito-core:$mockitoVersion")
+}

@@ -1,5 +1,6 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.NetworkLog;
 import com.codeborne.selenide.mcp.BrowserSession;
 import com.codeborne.selenide.proxy.SelenideProxyServer;
 import io.modelcontextprotocol.server.McpServerFeatures;
@@ -23,11 +24,6 @@ public class NetworkTools {
    * the message these tools actually document.
    */
   static SelenideProxyServer requireProxy(BrowserSession session) {
-    try {
-      return session.getDriver().getProxy();
-    }
-    catch (IllegalStateException e) {
-      throw new IllegalStateException("Network capture requires --proxy-enabled at server startup", e);
-    }
+    return NetworkLog.requireProxy(session.getDriver(), "Network capture requires --proxy-enabled at server startup");
   }
 }

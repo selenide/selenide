@@ -5,6 +5,7 @@ import com.codeborne.selenide.SelenideConfig;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -37,6 +38,10 @@ public final class SelenideCli {
     "  e.g.  selenide click \"#submit\"   selenide setValue \"#email\" \"a@b.com\"",
     "        selenide should \"#msg\" text Welcome",
     "",
+    "Inspection (not recorded):  tab list|new [url]|select <n>|close [n],  console [level],",
+    "  snapshot [--mode=action|assert|full] [--all] [--depth=<n>] [selector],  locator <selector>,",
+    "  network [urlPattern|<n>]  (needs open --proxy-enabled)",
+    "",
     "Codegen:  code (print generated Java), save <file>, undo, reset",
     "",
     "AI agents:  install --skills[=agents] [--global]   install the bundled skill into",
@@ -44,6 +49,7 @@ public final class SelenideCli {
     "",
     "open options:  --browser=<name> --headless --browser-size=<WxH> --base-url=<url>",
     "  --timeout=<ms> --remote=<url> --reports-folder=<dir> --capability=<name>=<value>",
+    "  --proxy-enabled [--proxy-host=<host> --proxy-port=<port>]",
     "  (see references/configuration)",
     "",
     "  -s, --session <name>     use a named session (default: \"default\")",
@@ -111,7 +117,8 @@ public final class SelenideCli {
 
   private static boolean isKnownCommand(String command) {
     String normalized = command.toLowerCase(Locale.ROOT);
-    return META_COMMANDS.contains(normalized) || CommandInterpreter.commandNames().contains(normalized);
+    return META_COMMANDS.contains(normalized) || InspectionCommands.NAMES.contains(normalized)
+      || CommandInterpreter.commandNames().contains(normalized);
   }
 
   private static void runDaemon(String session, List<String> configFlags) {
@@ -149,7 +156,9 @@ public final class SelenideCli {
    * can verify both front-ends cover the shared browser-action catalog.
    */
   public static Set<String> commandNames() {
-    return CommandInterpreter.commandNames();
+    Set<String> names = new HashSet<>(CommandInterpreter.commandNames());
+    names.addAll(InspectionCommands.NAMES);
+    return Set.copyOf(names);
   }
 
   static String version() {

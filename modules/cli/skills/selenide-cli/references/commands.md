@@ -67,6 +67,30 @@ selenide should "#price" matchText "\d+\.\d{2}"
 selenide should "#link" attribute href /home
 ```
 
+## Inspection (not recorded)
+
+Read-only commands for looking at the page; they never appear in the generated code.
+
+| Command | Effect |
+|---|---|
+| `tab list` | list tabs: `[0] handle="…" title="…" url="…" (active)` |
+| `tab new [url]` | open a new tab (and navigate to `url`); it becomes the active tab |
+| `tab select <n>` | switch to the tab with 0-based index `n` (see `tab list`) |
+| `tab close [n]` | close tab `n` (default: the active tab) |
+| `console [level]` | browser console log; `level` = `ALL` (default), `SEVERE`, `WARNING`, `INFO`. Chromium only |
+| `snapshot [--mode=<m>] [--all] [--depth=<n>] [selector]` | compact JSON snapshot of the page DOM. `--mode`: `action` (interactive elements only), `assert` (default: interactive + text), `full`. `--all` includes invisible elements. `selector` (CSS) is the root, default `body` |
+| `locator <sel>` | ranked Selenide locators for an element (`Recommended: …`, then `[stable] $("#id") (strategy: id)` …) |
+| `network [urlPattern]` | list captured requests as `[n] GET url -> status mime time` (newest 100); needs `open --proxy-enabled` |
+| `network <n>` | status, duration and headers of request `[n]` |
+
+Notes:
+- `network` works only if the session was started with `--proxy-enabled` (see
+  [configuration.md](configuration.md)); otherwise it fails with a message saying so.
+- A purely numeric `network` argument is a request index, not a URL pattern.
+- `tab new|select|close` change the tab that later actions run in, but are not recorded: the generated
+  code has no `switchTo()` for them, so add it by hand for multi-tab tests.
+- `tab close` on the last tab closes the browser window; run `selenide close` afterwards.
+
 ## Codegen / meta (not recorded)
 
 | Command | Effect |

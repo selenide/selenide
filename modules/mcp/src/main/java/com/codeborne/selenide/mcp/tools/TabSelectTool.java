@@ -1,8 +1,8 @@
 package com.codeborne.selenide.mcp.tools;
 
+import com.codeborne.selenide.ai.Tabs;
 import com.codeborne.selenide.mcp.BrowserSession;
 import io.modelcontextprotocol.spec.McpSchema;
-import org.openqa.selenium.WebDriver;
 
 import java.util.Map;
 
@@ -28,11 +28,6 @@ class TabSelectTool extends McpTool {
 
   @Override
   McpSchema.CallToolResult execute(Map<String, Object> args) {
-    Number indexRaw = (Number) args.get("index");
-    String handle = (String) args.get("handle");
-    WebDriver driver = session.getDriver().getWebDriver();
-    String target = resolveWindowHandle(driver, indexRaw, handle);
-    driver.switchTo().window(target);
-    return success("Switched to tab: " + target);
+    return success(Tabs.select(session.getDriver().getWebDriver(), (Number) args.get("index"), (String) args.get("handle")));
   }
 }

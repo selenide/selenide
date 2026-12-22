@@ -135,4 +135,30 @@ class CliConfigTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessage("Expected --capability=<name>=<value>, but received: --capability");
   }
+
+  @Test
+  void appliesProxyOptions() {
+    SelenideConfig config = CliConfig.toConfig(new String[]{"--proxy-enabled", "--proxy-host=localhost", "--proxy-port=8081"});
+
+    assertThat(config.proxyEnabled()).isTrue();
+    assertThat(config.proxyHost()).isEqualTo("localhost");
+    assertThat(config.proxyPort()).isEqualTo(8081);
+  }
+
+  @Test
+  void rejectsInvalidProxyPort() {
+    assertThatThrownBy(() -> CliConfig.toConfig(new String[]{"--proxy-port=abc"}))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("--proxy-port");
+  }
+
+  @Test
+  void rejectsProxyPortOutOfRange() {
+    assertThatThrownBy(() -> CliConfig.toConfig(new String[]{"--proxy-port=4294975377"}))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("--proxy-port");
+    assertThatThrownBy(() -> CliConfig.toConfig(new String[]{"--proxy-port=70000"}))
+      .isInstanceOf(IllegalArgumentException.class);
+    assertThat(CliConfig.toConfig(new String[]{"--proxy-port=0"}).proxyPort()).isZero();
+  }
 }
