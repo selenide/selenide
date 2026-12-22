@@ -17,11 +17,10 @@ Successful commands are recorded (daemon-side, via `SelenideLogger`) and accumul
 
 ```bash
 # open starts the daemon + browser and navigates
-selenide open https://playwright.dev
+selenide open https://selenide.org
 # interact using selectors (CSS by default)
-selenide click "text=Get started"
-selenide setValue "#search" "page.click"
-selenide press "#search" Enter          # (pressEnter) — see command list
+selenide click "text=Quick Start"
+selenide should "h1" visible
 # print the generated Selenide Java so far
 selenide code
 # stop the browser + daemon
