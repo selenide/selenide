@@ -100,4 +100,15 @@ class LocatorGeneratorTest {
     assertThat(generator.rank(element)).extracting(LocatorGenerator.RankedLocator::code)
       .contains("$(byText(\"line1\\nline2\"))", "$(byAttribute(\"data-test-id\", \"t\\r1\"))");
   }
+
+  @Test
+  void escapesFormFeedInIdAndNameForCss() {
+    assertThat(generator.rank(Map.of("tag", "div", "id", "a\fb")).get(0).code()).isEqualTo("$(\"[id='a\\\\C b']\")");
+    assertThat(generator.rank(Map.of("tag", "input", "name", "x\fy")).get(0).code()).isEqualTo("$(\"input[name='x\\\\C y']\")");
+  }
+
+  @Test
+  void escapesFormFeedInTextForJava() {
+    assertThat(generator.rank(Map.of("tag", "p", "text", "a\fb")).get(0).code()).isEqualTo("$(byText(\"a\\fb\"))");
+  }
 }
