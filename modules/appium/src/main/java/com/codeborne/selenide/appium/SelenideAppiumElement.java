@@ -282,4 +282,20 @@ public interface SelenideAppiumElement extends SelenideElement {
   @Override
   @CanIgnoreReturnValue
   SelenideAppiumElement unhighlight();
+
+  @Override
+  SelenideAppiumElement parent();
+
+  @Override
+  SelenideAppiumElement sibling(int index);
+
+  @Override
+  SelenideAppiumElement preceding(int index);
+
+  @Override
+  SelenideAppiumElement lastChild();
+
+  @Override
+  @CanIgnoreReturnValue
+  SelenideAppiumElement cached();
 }
