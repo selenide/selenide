@@ -25,5 +25,10 @@ public class SelenideAppiumCommands extends Commands {
     add("tap", new AppiumTap());
     add("doubleTap", new AppiumDoubleTap());
     add("unfocus", new AppiumUnfocus());
+    add("parent", new AppiumGetParent());
+    add("sibling", new AppiumGetSibling());
+    add("preceding", new AppiumGetPreceding());
+    add("lastChild", new AppiumGetLastChild());
+    add("cached", new AppiumCacheElement());
   }
 }
