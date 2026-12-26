@@ -13,6 +13,6 @@ public class AppiumFindAllByXpath implements Command<SelenideAppiumCollection> {
   @Override
   public SelenideAppiumCollection execute(SelenideElement parentElement, WebElementSource parentLocator, Object @Nullable [] args) {
     String xpath = firstOf(args);
-    return new SelenideAppiumCollection(parentLocator, By.xpath(xpath));
+    return new SelenideAppiumCollection(parentLocator.lookupSource(), By.xpath(xpath));
   }
 }
