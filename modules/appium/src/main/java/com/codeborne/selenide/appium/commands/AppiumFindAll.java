@@ -11,6 +11,6 @@ public class AppiumFindAll implements Command<SelenideAppiumCollection> {
   @Override
   public SelenideAppiumCollection execute(SelenideElement parentElement, WebElementSource parentLocator, Object... args) {
     Object selector = firstOf(args);
-    return new SelenideAppiumCollection(parentLocator, WebElementSource.getSelector(selector));
+    return new SelenideAppiumCollection(parentLocator.lookupSource(), WebElementSource.getSelector(selector));
   }
 }
