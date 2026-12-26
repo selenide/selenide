@@ -2,11 +2,14 @@ package com.codeborne.selenide.appium;
 
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.WebDriverRunner;
+import com.codeborne.selenide.impl.ElementFinder;
+import com.codeborne.selenide.impl.LazyWebElementSnapshot;
 import io.appium.java_client.android.AndroidDriver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.DesiredCapabilities;
 
@@ -64,5 +67,21 @@ class SelenideAppiumElementTraversalTest {
   void traversalWorksOnElementsOfCollection() {
     SelenideAppiumElement first = SelenideAppium.$$(By.id("item")).first();
     assertThat(first.parent()).isInstanceOf(SelenideAppiumElement.class);
+  }
+
+  @Test
+  void traversalFromCachedPageObjectField_resolvesAgainstCurrentElement() {
+    WebElement oldElement = mock();
+    WebElement newElement = mock();
+    WebElement newParent = mock();
+    when(driver.findElement(By.id("cached"))).thenReturn(oldElement, newElement);
+    when(newElement.findElement(By.xpath(".."))).thenReturn(newParent);
+    when(oldElement.findElement(By.xpath(".."))).thenThrow(new StaleElementReferenceException("stale"));
+
+    SelenideAppiumElement cachedField = LazyWebElementSnapshot.wrap(SelenideAppiumElement.class,
+      new ElementFinder(WebDriverRunner.driver(), null, By.id("cached"), 0, null));
+    cachedField.getWrappedElement();
+
+    assertThat(cachedField.parent().getWrappedElement()).isSameAs(newParent);
   }
 }

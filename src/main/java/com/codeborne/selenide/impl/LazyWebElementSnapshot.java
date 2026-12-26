@@ -70,6 +70,11 @@ public class LazyWebElementSnapshot extends WebElementSource {
   }
 
   @Override
+  public WebElementSource lookupSource() {
+    return delegate.lookupSource();
+  }
+
+  @Override
   public SelenideElement find(SelenideElement proxy, Object arg, int index) {
     return delegate.find(proxy, arg, index);
   }

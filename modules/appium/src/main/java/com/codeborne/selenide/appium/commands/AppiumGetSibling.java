@@ -15,6 +15,6 @@ public class AppiumGetSibling implements Command<SelenideAppiumElement> {
   public SelenideAppiumElement execute(SelenideElement proxy, WebElementSource locator, Object @Nullable [] args) {
     int siblingIndex = (int) firstOf(args) + 1;
     By xpath = By.xpath(String.format("following-sibling::*[%d]", siblingIndex));
-    return ElementFinder.wrap(locator.driver(), SelenideAppiumElement.class, locator, xpath, 0);
+    return ElementFinder.wrap(locator.driver(), SelenideAppiumElement.class, locator.lookupSource(), xpath, 0);
   }
 }
