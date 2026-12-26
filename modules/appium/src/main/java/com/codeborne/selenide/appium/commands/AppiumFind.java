@@ -15,6 +15,6 @@ public class AppiumFind implements Command<SelenideAppiumElement> {
     Object selector = firstOf(args);
     By by = WebElementSource.getSelector(selector);
     int index = args.length > 1 ? (Integer) args[1] : 0;
-    return ElementFinder.wrap(parentLocator.driver(), SelenideAppiumElement.class, parentLocator, by, index);
+    return ElementFinder.wrap(parentLocator.driver(), SelenideAppiumElement.class, parentLocator.lookupSource(), by, index);
   }
 }

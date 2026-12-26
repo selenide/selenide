@@ -74,6 +74,14 @@ public abstract class WebElementSource {
     return description();
   }
 
+  /**
+   * The source that child elements should be searched from.
+   * Usually it is the source itself, but snapshots must re-find children through the original (non-cached) locator.
+   */
+  public WebElementSource lookupSource() {
+    return this;
+  }
+
   public SelenideElement find(SelenideElement proxy, Object arg, int index) {
     return ElementFinder.wrap(driver(), this, getSelector(arg), index);
   }

@@ -15,6 +15,6 @@ public class AppiumFindByXpath implements Command<SelenideAppiumElement> {
     String xpath = firstOf(args);
     By byXpath = By.xpath(xpath);
     int index = args.length > 1 ? (Integer) args[1] : 0;
-    return ElementFinder.wrap(parentLocator.driver(), SelenideAppiumElement.class, parentLocator, byXpath, index);
+    return ElementFinder.wrap(parentLocator.driver(), SelenideAppiumElement.class, parentLocator.lookupSource(), byXpath, index);
   }
 }

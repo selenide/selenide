@@ -12,6 +12,6 @@ public class AppiumGetLastChild implements Command<SelenideAppiumElement> {
   @Override
   public SelenideAppiumElement execute(SelenideElement proxy, WebElementSource locator, Object @Nullable [] args) {
     By xpath = By.xpath("*[last()]");
-    return ElementFinder.wrap(locator.driver(), SelenideAppiumElement.class, locator, xpath, 0);
+    return ElementFinder.wrap(locator.driver(), SelenideAppiumElement.class, locator.lookupSource(), xpath, 0);
   }
 }
