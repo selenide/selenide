@@ -13,6 +13,8 @@ import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.DesiredCapabilities;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -83,5 +85,21 @@ class SelenideAppiumElementTraversalTest {
     cachedField.getWrappedElement();
 
     assertThat(cachedField.parent().getWrappedElement()).isSameAs(newParent);
+  }
+
+  @Test
+  void collectionFromCachedPageObjectField_resolvesAgainstCurrentElement() {
+    WebElement oldElement = mock();
+    WebElement newElement = mock();
+    WebElement child = mock();
+    when(driver.findElement(By.id("cached"))).thenReturn(oldElement, newElement);
+    when(newElement.findElements(By.className("child"))).thenReturn(List.of(child));
+    when(oldElement.findElements(By.className("child"))).thenThrow(new StaleElementReferenceException("stale"));
+
+    SelenideAppiumElement cachedField = LazyWebElementSnapshot.wrap(SelenideAppiumElement.class,
+      new ElementFinder(WebDriverRunner.driver(), null, By.id("cached"), 0, null));
+    cachedField.getWrappedElement();
+
+    assertThat(cachedField.$$(By.className("child")).asFixedIterable()).hasSize(1);
   }
 }
