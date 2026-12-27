@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Test::input with value tracking (like React)</title>
+</head>
+<body>
+<input id="username" type="text">
+<div id="state"></div>
+<script>
+  // Emulates React's value tracker: it overrides the "value" property of the element itself,
+  // and ignores 'input' events if the value was changed via `element.value = ...`
+  const input = document.getElementById('username');
+  const prototypeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  let tracked = '';
+  Object.defineProperty(input, 'value', {
+    configurable: true,
+    get() { return prototypeSetter.get.call(this); },
+    set(v) { tracked = String(v); prototypeSetter.set.call(this, v); }
+  });
+  input.addEventListener('input', () => {
+    const actual = prototypeSetter.get.call(input);
+    if (actual !== tracked) {
+      tracked = actual;
+      document.getElementById('state').textContent = actual;
+    }
+  });
+</script>
+</body>
+</html>

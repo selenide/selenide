@@ -23,6 +23,19 @@
     }
   }
 
+  // React (and similar frameworks) intercept the `value` property of the element itself to track changes.
+  // Calling the native setter of the prototype bypasses that interception, so that the following `input` event
+  // is recognized as a real change.
+  function setNativeValue(element, value) {
+    var descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value');
+    if (descriptor && descriptor.set) {
+      descriptor.set.call(element, value);
+    }
+    else {
+      element.value = value;
+    }
+  }
+
   if (webelement.getAttribute('readonly') !== null) return 'Cannot change value of readonly element';
   if (webelement.getAttribute('disabled') !== null) return 'Cannot change value of disabled element';
 
@@ -31,7 +44,8 @@
     webelement.focus();
   }
   var maxlength = webelement.getAttribute('maxlength') == null ? -1 : parseInt(webelement.getAttribute('maxlength'));
-  webelement.value = maxlength === -1 ? text : text.length <= maxlength ? text : text.substring(0, maxlength);
+  var newValue = maxlength === -1 ? text : text.length <= maxlength ? text : text.substring(0, maxlength);
+  setNativeValue(webelement, newValue);
   trigger(webelement, ['focus', 'keydown', 'keypress', 'input', 'keyup', 'change']);
 
   return "";

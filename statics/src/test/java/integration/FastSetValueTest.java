@@ -72,4 +72,13 @@ final class FastSetValueTest extends IntegrationTest {
     $("#greeting input").should(disappear);
     $("#greeting .view").shouldBe(visible).shouldHave(text("The lord of the Galaxy"));
   }
+
+  @Test
+  void fastSetValue_notifiesFrameworksThatTrackValueChanges() {
+    Configuration.fastSetValue = true;
+    openFile("page_with_react_like_inputs.html");
+
+    $("#username").setValue("standard_user");
+    $("#state").shouldHave(text("standard_user"));
+  }
 }
