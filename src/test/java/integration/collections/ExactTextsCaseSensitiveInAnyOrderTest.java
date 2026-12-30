@@ -57,6 +57,15 @@ class ExactTextsCaseSensitiveInAnyOrderTest extends ITest {
   }
 
   @Test
+  void eachElementMatchesOnlyOneExpectedText() {
+    assertThatThrownBy(() -> $$(".element").shouldHave(exactTextsCaseSensitiveInAnyOrder("One", "One", "Two")))
+      .isInstanceOf(TextsMismatch.class)
+      .hasMessageStartingWith("Text #1 not found: \"One\"")
+      .hasMessageContaining("Actual (3): [One, Two, Three]")
+      .hasMessageContaining("Expected (3): [One, One, Two]");
+  }
+
+  @Test
   void checksElementsCount() {
     assertThatThrownBy(() -> $$(".element").shouldHave(exactTextsCaseSensitiveInAnyOrder("One", "Two", "Three", "Four")))
       .isInstanceOf(TextsMismatch.class)
