@@ -21,7 +21,8 @@ selenide close
 ```
 
 The script takes the password from the `TEST_PASSWORD` environment variable (in CI, a secret). It is not in the generated
-code: add `$("#password").setValue(System.getenv("TEST_PASSWORD"));` there by hand.
+code: add `$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());` there by hand
+(`withText` is from `com.codeborne.selenide.SetValueOptions`; `sensitive()` masks the value in logs and reports).
 
 Each action exits non-zero on failure, so `set -e` aborts the script at the first broken step.
 

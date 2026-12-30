@@ -28,10 +28,11 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.open;
+import static com.codeborne.selenide.SetValueOptions.withText;
 
 open("https://example.com/login");
 $("#email").setValue("user@example.com");
-$("#password").setValue(System.getenv("TEST_PASSWORD"));
+$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
 $("button[type=submit]").click();
 $(byText("Welcome")).shouldBe(visible);
 ```
@@ -50,13 +51,14 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.open;
+import static com.codeborne.selenide.SetValueOptions.withText;
 
 class LoginTest {
   @Test
   void login() {
     open("https://example.com/login");
     $("#email").setValue("user@example.com");
-    $("#password").setValue(System.getenv("TEST_PASSWORD"));
+    $("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
     $("button[type=submit]").click();
     $(byText("Welcome")).shouldBe(visible);
   }

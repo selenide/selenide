@@ -59,7 +59,14 @@ selenide setValue "#password" "$TEST_PASSWORD" > /dev/null   # do not print the 
 selenide undo                                               # do not record it either
 ```
 
-Then add this line to the generated test by hand: `$("#password").setValue(System.getenv("TEST_PASSWORD"));`.
+Then add the password line to the generated test by hand. `sensitive()` masks the value in Selenide logs and reports:
+
+```java
+import static com.codeborne.selenide.SetValueOptions.withText;
+
+$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
+```
+
 Do not run `snapshot` while the password field is filled in: it shows field values.
 
 ## Commands
@@ -210,10 +217,11 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.open;
+import static com.codeborne.selenide.SetValueOptions.withText;
 
 open("https://the-internet.herokuapp.com/login");
 $("#username").setValue("tomsmith");
-$("#password").setValue(System.getenv("TEST_PASSWORD"));
+$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
 $("button[type=submit]").click();
 $(byText("You logged into a secure area!")).shouldBe(visible);
 ```
