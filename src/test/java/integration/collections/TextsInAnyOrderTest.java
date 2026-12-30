@@ -69,6 +69,22 @@ public class TextsInAnyOrderTest extends ITest {
   }
 
   @Test
+  void eachElementMatchesOnlyOneExpectedText() {
+    assertThatThrownBy(() -> $$(".element").shouldHave(textsInAnyOrder("One", "One", "Two")))
+      .isInstanceOf(TextsMismatch.class)
+      .hasMessageStartingWith("Text #1 not found: \"One\"")
+      .hasMessageContaining("Actual (3): [One, Two, Three]")
+      .hasMessageContaining("Expected (3): [One, One, Two]");
+  }
+
+  @Test
+  void oneTextIsSubstringOfAnother() {
+    // "o" matches both "One" and "Two", but "One" matches only "One"
+    $$(".element").shouldHave(textsInAnyOrder("o", "One", "Three"));
+    $$(".element").shouldHave(textsInAnyOrder("One", "Three", "o"));
+  }
+
+  @Test
   void checksElementsCount() {
     assertThatThrownBy(() -> $$(".element").shouldHave(textsInAnyOrder("One", "Two", "Three", "Four")))
       .isInstanceOf(TextsMismatch.class)
