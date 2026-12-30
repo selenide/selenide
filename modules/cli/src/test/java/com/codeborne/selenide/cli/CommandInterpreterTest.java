@@ -40,7 +40,7 @@ class CommandInterpreterTest {
 
   @Test
   void setValueFromEnvironmentVariable_doesNotRevealTheValue() {
-    RecordedStatement statement = interpreter.interpret("setValue #password --env TEST_PASSWORD s3cret").statement();
+    RecordedStatement statement = interpreter.interpret("setValueFromEnv #password TEST_PASSWORD s3cret").statement();
 
     assertThat(statement.code())
       .isEqualTo("$(\"#password\").setValue(withText(System.getenv(\"TEST_PASSWORD\")).sensitive());");
@@ -54,14 +54,14 @@ class CommandInterpreterTest {
     SelenideElement element = mock();
     when(driver.$(any(By.class))).thenReturn(element);
 
-    new CommandInterpreter(driver).interpret("setValue #password --env TEST_PASSWORD s3cret").action().run();
+    new CommandInterpreter(driver).interpret("setValueFromEnv #password TEST_PASSWORD s3cret").action().run();
 
     verify(element).setValue(withText("s3cret").sensitive());
   }
 
   @Test
   void setValueFromEnvironmentVariable_requiresResolvedValue() {
-    assertThatThrownBy(() -> interpreter.interpret("setValue #password --env TEST_PASSWORD"))
+    assertThatThrownBy(() -> interpreter.interpret("setValueFromEnv #password TEST_PASSWORD"))
       .isInstanceOf(CommandException.class)
       .hasMessage("usage: setValue <selector> --env <VARIABLE>");
   }

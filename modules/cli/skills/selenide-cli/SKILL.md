@@ -64,7 +64,9 @@ of this step in Selenide logs and reports. Do not use `"$TEST_PASSWORD"` instead
 Do not add assertions on the password field itself: if they fail in the generated test, the error message shows its value.
 
 If `selenide --help` does not mention `--env`, the CLI is too old and would type `--env ...` as plain text. Upgrade it first:
-`npm install -g @selenide/cli@latest`, then `selenide close-all` to stop daemons of the old version.
+1. Save the recordings you need (`selenide code`): the next step discards them.
+2. Run `selenide close-all` to stop daemons of the old version. They reject `--env` with `Unknown command: 'setvaluefromenv'`.
+3. Run `npm install -g @selenide/cli@latest`, and check that `selenide --help` mentions `--env` now. If not, do not enter the password.
 
 ## Commands
 
@@ -196,6 +198,8 @@ Options take effect when the daemon is first spawned for a session. Full list:
 [references/configuration.md](references/configuration.md).
 
 ## Example: record a login into a Selenide test
+
+The user sets `TEST_PASSWORD` in the environment beforehand.
 
 ```bash
 selenide open --headless https://the-internet.herokuapp.com/login

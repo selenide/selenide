@@ -19,7 +19,8 @@ selenide code > build/login-flow.java     # write the generated code to a file
 selenide close
 ```
 
-The script takes the password from the `TEST_PASSWORD` environment variable (in CI, a secret). The value is neither printed
+Set the `TEST_PASSWORD` environment variable before running the script (in CI, from a secret): without it, `setValue` fails.
+The value is neither printed
 nor written to the generated code, which reads the same variable.
 
 Each action exits non-zero on failure, so `set -e` aborts the script at the first broken step.

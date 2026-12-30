@@ -13,8 +13,8 @@ class EnvValueTest {
   private final UnaryOperator<String> environment = Map.of("TEST_PASSWORD", "s3 cret", "EMPTY", "")::get;
 
   @Test
-  void addsTheValueOfTheVariableToTheCommand() {
-    List<String> expected = List.of("setValue", "#password", "--env", "TEST_PASSWORD", "s3 cret");
+  void sendsTheValueInSeparateCommand_soThatOldDaemonRejectsIt() {
+    List<String> expected = List.of("setvaluefromenv", "#password", "TEST_PASSWORD", "s3 cret");
 
     assertThat(resolve("setValue", "#password", "--env", "TEST_PASSWORD")).isEqualTo(expected);
     assertThat(resolve("setValue", "#password", "--env=TEST_PASSWORD")).isEqualTo(expected);
@@ -23,7 +23,7 @@ class EnvValueTest {
   @Test
   void supportsTypeAlias_caseInsensitively() {
     assertThat(resolve("TYPE", "#password", "--env", "TEST_PASSWORD"))
-      .containsExactly("TYPE", "#password", "--env", "TEST_PASSWORD", "s3 cret");
+      .containsExactly("setvaluefromenv", "#password", "TEST_PASSWORD", "s3 cret");
   }
 
   @Test

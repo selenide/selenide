@@ -72,6 +72,9 @@ class CommandInterpreter {
   }
 
   PendingCommand interpret(Args args) {
+    if (args.command().equals(EnvValue.DAEMON_COMMAND)) {
+      return setSensitiveValue(args, EnvValue.parse(args));
+    }
     Handler handler = handlers.get(args.command());
     if (handler == null) {
       throw new CommandException("Unknown command: '" + args.command() + "'. Run 'selenide help' to see commands.");
@@ -92,8 +95,8 @@ class CommandInterpreter {
   }
 
   private void registerValueActions() {
-    handlers.put("setvalue", this::setValue);
-    handlers.put("type", this::setValue);
+    handlers.put("setvalue", a -> elementArg(a, "setValue", (e, v) -> e.setValue(v)));
+    handlers.put("type", a -> elementArg(a, "setValue", (e, v) -> e.setValue(v)));
     handlers.put("append", a -> elementArg(a, "append", (e, v) -> e.append(v)));
     handlers.put("selectoption", a -> elementArg(a, "selectOption", (e, v) -> e.selectOption(v)));
     handlers.put("selectradio", a -> elementArg(a, "selectRadio", (e, v) -> e.selectRadio(v)));
@@ -138,12 +141,6 @@ class CommandInterpreter {
     String code = locator.code() + "." + method + "(" + string(value) + ");";
     RecordedStatement statement = new RecordedStatement(code, locator.imports());
     return new PendingCommand(statement, () -> action.accept(driver.$(locator.by()), value));
-  }
-
-  private PendingCommand setValue(Args args) {
-    return EnvValue.isUsedIn(args)
-      ? setSensitiveValue(args, EnvValue.parse(args))
-      : elementArg(args, "setValue", (e, v) -> e.setValue(v));
   }
 
   private PendingCommand setSensitiveValue(Args args, EnvValue env) {

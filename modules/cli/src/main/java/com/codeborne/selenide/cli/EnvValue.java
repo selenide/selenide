@@ -11,16 +11,20 @@ import static java.util.Locale.ROOT;
  * Only the name of the variable appears in the output and in the generated code, never its value.
  *
  * <p>The variable is read by the client, because the daemon only sees the environment it was started with.
- * The client sends the value to the daemon as an additional last token: {@code setValue #password --env TEST_PASSWORD <value>}.
+ * The client sends the value to the daemon in a separate internal command: {@code setValueFromEnv #password TEST_PASSWORD <value>}.
+ * A daemon still running from an older version rejects this command, while it would print and record the value of {@code setValue}.
  */
 record EnvValue(String name, String value) {
+  /** Internal command, only sent by the client to the daemon. Lower-case, as {@link Args#command()}. */
+  static final String DAEMON_COMMAND = "setvaluefromenv";
+
   private static final String FLAG = "--env";
   private static final String FLAG_WITH_NAME = FLAG + "=";
   private static final Set<String> COMMANDS = Set.of("setvalue", "type");
   private static final int FLAG_POSITION = 2;
   private static final String USAGE = "usage: setValue <selector> --env <VARIABLE>";
 
-  /** Client side: reads the variable and adds its value to the command. Other commands are returned as is. */
+  /** Client side: reads the variable and builds the internal command. Other commands are returned as is. */
   static List<String> resolve(List<String> args, UnaryOperator<String> environment) {
     if (!isUsedIn(args)) {
       return args;
@@ -30,20 +34,15 @@ record EnvValue(String name, String value) {
     if (value == null || value.isEmpty()) {
       throw new CommandException("Environment variable '" + name + "' is not set or empty");
     }
-    return List.of(args.get(0), args.get(1), FLAG, name, value);
+    return List.of(DAEMON_COMMAND, args.get(1), name, value);
   }
 
-  /** Daemon side: {@code true} if the command has been sent with {@code --env}. */
-  static boolean isUsedIn(Args args) {
-    return args.count() > FLAG_POSITION && args.nth(FLAG_POSITION).equals(FLAG);
-  }
-
-  /** Daemon side: extracts the name and the value added by {@link #resolve}. */
+  /** Daemon side: extracts the name and the value from the internal command built by {@link #resolve}. */
   static EnvValue parse(Args args) {
-    if (args.count() != FLAG_POSITION + 3) {
+    if (args.count() != 4) {
       throw new CommandException(USAGE);
     }
-    return new EnvValue(args.nth(FLAG_POSITION + 1), args.nth(FLAG_POSITION + 2));
+    return new EnvValue(args.nth(2), args.nth(3));
   }
 
   /** Does not show the value, even if this object gets logged by accident. */
