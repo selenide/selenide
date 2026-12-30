@@ -37,6 +37,8 @@ public final class SelenideCli {
     "  frame, defaultContent",
     "  e.g.  selenide click \"#submit\"   selenide setValue \"#email\" \"a@b.com\"",
     "        selenide should \"#msg\" text Welcome",
+    "  setValue <selector> --env <VARIABLE>   take a password from an environment variable;",
+    "        its value is neither printed nor recorded",
     "",
     "Inspection (not recorded):  tab list|new [url]|select <n>|close [n],  console [level],",
     "  snapshot [--mode=action|assert|full] [--all] [--depth=<n>] [selector],  locator <selector>,",
@@ -108,7 +110,13 @@ public final class SelenideCli {
       err.println("Unknown command: '" + command + "'. Run 'selenide --help' to see commands.");
       return 1;
     }
-    return new DaemonClient(session, out, err).command(args);
+    try {
+      return new DaemonClient(session, out, err).command(EnvValue.resolve(args, System::getenv));
+    }
+    catch (CommandException e) {
+      err.println(e.getMessage());
+      return 1;
+    }
   }
 
   private static boolean hasHelpFlag(List<String> args) {

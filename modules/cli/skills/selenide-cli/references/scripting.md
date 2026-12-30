@@ -12,12 +12,16 @@ mkdir -p build
 
 selenide open --headless https://the-internet.herokuapp.com/login
 selenide setValue "#username" tomsmith
-selenide setValue "#password" "SuperSecretPassword!"
+selenide setValue "#password" --env TEST_PASSWORD
 selenide click "button[type=submit]"
 selenide should "text=You logged into a secure area!" visible
 selenide code > build/login-flow.java     # write the generated code to a file
 selenide close
 ```
+
+Set the `TEST_PASSWORD` environment variable before running the script (in CI, from a secret): without it, `setValue` fails.
+The value is neither printed
+nor written to the generated code, which reads the same variable.
 
 Each action exits non-zero on failure, so `set -e` aborts the script at the first broken step.
 

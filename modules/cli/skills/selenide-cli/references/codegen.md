@@ -28,13 +28,17 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.open;
+import static com.codeborne.selenide.SetValueOptions.withText;
 
 open("https://example.com/login");
 $("#email").setValue("user@example.com");
-$("#password").setValue("secret");
+$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
 $("button[type=submit]").click();
 $(byText("Welcome")).shouldBe(visible);
 ```
+
+`selenide code` prints recorded values as is. For passwords, use `setValue <selector> --env <VARIABLE>`: it generates
+`System.getenv(...)` as above instead of the value. See "Security" in [SKILL.md](../SKILL.md#security).
 
 ## Turning the snippet into a test class
 
@@ -47,13 +51,14 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.open;
+import static com.codeborne.selenide.SetValueOptions.withText;
 
 class LoginTest {
   @Test
   void login() {
     open("https://example.com/login");
     $("#email").setValue("user@example.com");
-    $("#password").setValue("secret");
+    $("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
     $("button[type=submit]").click();
     $(byText("Welcome")).shouldBe(visible);
   }

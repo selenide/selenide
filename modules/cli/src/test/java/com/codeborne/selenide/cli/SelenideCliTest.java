@@ -56,6 +56,14 @@ class SelenideCliTest {
   }
 
   @Test
+  void reportsMissingEnvironmentVariable() {
+    int exitCode = SelenideCli.run(List.of("setValue", "#password", "--env", "SELENIDE_NO_SUCH_VARIABLE"), out, err);
+
+    assertThat(exitCode).isEqualTo(1);
+    assertThat(errBuffer.toString(UTF_8)).contains("Environment variable 'SELENIDE_NO_SUCH_VARIABLE' is not set or empty");
+  }
+
+  @Test
   void helpFlagOnAKnownCommandPrintsUsageInsteadOfContactingTheDaemon() {
     int exitCode = SelenideCli.run(List.of("should", "--help"), out, err);
 

@@ -11,12 +11,14 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import static com.codeborne.selenide.SetValueOptions.withText;
 import static com.codeborne.selenide.cli.JavaCode.IMPORT_BACK;
 import static com.codeborne.selenide.cli.JavaCode.IMPORT_FORWARD;
 import static com.codeborne.selenide.cli.JavaCode.IMPORT_OPEN;
 import static com.codeborne.selenide.cli.JavaCode.IMPORT_REFRESH;
 import static com.codeborne.selenide.cli.JavaCode.IMPORT_SCREENSHOT;
 import static com.codeborne.selenide.cli.JavaCode.IMPORT_SWITCHTO;
+import static com.codeborne.selenide.cli.JavaCode.IMPORT_WITHTEXT;
 import static com.codeborne.selenide.cli.JavaCode.string;
 
 /**
@@ -70,6 +72,9 @@ class CommandInterpreter {
   }
 
   PendingCommand interpret(Args args) {
+    if (args.command().equals(EnvValue.DAEMON_COMMAND)) {
+      return setSensitiveValue(args, EnvValue.parse(args));
+    }
     Handler handler = handlers.get(args.command());
     if (handler == null) {
       throw new CommandException("Unknown command: '" + args.command() + "'. Run 'selenide help' to see commands.");
@@ -136,6 +141,15 @@ class CommandInterpreter {
     String code = locator.code() + "." + method + "(" + string(value) + ");";
     RecordedStatement statement = new RecordedStatement(code, locator.imports());
     return new PendingCommand(statement, () -> action.accept(driver.$(locator.by()), value));
+  }
+
+  private PendingCommand setSensitiveValue(Args args, EnvValue env) {
+    Locator locator = Locator.parse(args.selector());
+    Set<String> imports = new LinkedHashSet<>(locator.imports());
+    imports.add(IMPORT_WITHTEXT);
+    String code = locator.code() + ".setValue(withText(System.getenv(" + string(env.name()) + ")).sensitive());";
+    RecordedStatement statement = new RecordedStatement(code, imports);
+    return new PendingCommand(statement, () -> driver.$(locator.by()).setValue(withText(env.value()).sensitive()));
   }
 
   private PendingCommand setSelected(Args args, boolean selected) {
