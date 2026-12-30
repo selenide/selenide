@@ -52,7 +52,7 @@ function snapshot(rootSelector, mode, visibleOnly, maxDepth) {
     if (el.placeholder) info.placeholder = el.placeholder;
     const text = el.textContent.trim();
     if (text.length > 0 && text.length < 200) info.text = text;
-    if (el.value !== undefined && el.value !== '') info.value = el.value;
+    if (el.value !== undefined && el.value !== '') info.value = el.type === 'password' ? '********' : el.value;
     if (el.classList.length > 0) info.classes = Array.from(el.classList);
     info.visible = true;
     info.enabled = !el.disabled;

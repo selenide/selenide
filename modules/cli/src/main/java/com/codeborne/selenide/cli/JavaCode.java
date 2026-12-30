@@ -18,6 +18,8 @@ final class JavaCode {
   static final String IMPORT_BYTEXT = SELECTORS + "byText";
   static final String IMPORT_BYXPATH = SELECTORS + "byXpath";
 
+  static final String IMPORT_WITHTEXT = "com.codeborne.selenide.SetValueOptions.withText";
+
   private JavaCode() {
   }
 

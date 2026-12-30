@@ -125,6 +125,15 @@ frame <sel>                   defaultContent
 screenshot [name]
 ```
 
+Passwords: take them from an environment variable. The value is neither printed nor recorded:
+
+```bash
+selenide setValue "#password" --env TEST_PASSWORD
+# + $("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
+```
+
+`snapshot` shows values of password fields as `********`.
+
 Codegen (not recorded): `code`, `save <file>`, `undo`, `reset`.
 
 Full grammar and generated-Java mapping: [skills/selenide-cli/references/commands.md](skills/selenide-cli/references/commands.md).

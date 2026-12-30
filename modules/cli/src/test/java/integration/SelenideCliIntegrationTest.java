@@ -50,6 +50,37 @@ class SelenideCliIntegrationTest {
   }
 
   @Test
+  void passwordFromEnvironmentVariableIsTypedButNeverShown() throws IOException {
+    String variable = "PATH"; // any variable that is always set
+    String secret = System.getenv(variable);
+    Path page = Files.createTempFile("selenide-cli", ".html");
+    Files.writeString(page, "<html><body><input id='password' type='password'"
+      + " oninput=\"document.getElementById('size').textContent = this.value.length\"><p id='size'></p></body></html>", UTF_8);
+    String session = "itest-env-" + System.nanoTime();
+    String expectedCode = "$(\"#password\").setValue(withText(System.getenv(\"PATH\")).sensitive());";
+
+    try {
+      assertThat(cli("-s", session, "open", "--headless", "--browser=chrome", page.toUri().toString())).isZero();
+
+      Captured setValue = capture("-s", session, "setValue", "#password", "--env", variable);
+      assertThat(setValue.exitCode).isZero();
+      assertThat(setValue.out).contains(expectedCode).doesNotContain(secret);
+      assertThat(cli("-s", session, "should", "#size", "exactText", String.valueOf(secret.length()))).isZero();
+
+      assertThat(capture("-s", session, "code").out)
+        .contains("import static com.codeborne.selenide.SetValueOptions.withText;", expectedCode)
+        .doesNotContain(secret);
+      assertThat(capture("-s", session, "snapshot").out)
+        .contains("\"value\":\"********\"")
+        .doesNotContain(secret);
+    }
+    finally {
+      cli("-s", session, "close");
+      Files.deleteIfExists(page);
+    }
+  }
+
+  @Test
   void inspectionCommandsReadThePageAndAreNotRecorded() throws IOException {
     Path page = Files.createTempFile("selenide-cli", ".html");
     Files.writeString(page, "<html><head><title>Inspect</title></head><body><button id='go'>Go</button></body></html>", UTF_8);

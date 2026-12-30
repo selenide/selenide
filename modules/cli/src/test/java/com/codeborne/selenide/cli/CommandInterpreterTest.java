@@ -1,11 +1,17 @@
 package com.codeborne.selenide.cli;
 
 import com.codeborne.selenide.SelenideDriver;
+import com.codeborne.selenide.SelenideElement;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
 
+import static com.codeborne.selenide.SetValueOptions.withText;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class CommandInterpreterTest {
   private final CommandInterpreter interpreter = new CommandInterpreter(mock(SelenideDriver.class));
@@ -30,6 +36,34 @@ class CommandInterpreterTest {
   @Test
   void typeIsAliasOfSetValue() {
     assertThat(code("type #q hi")).isEqualTo("$(\"#q\").setValue(\"hi\");");
+  }
+
+  @Test
+  void setValueFromEnvironmentVariable_doesNotRevealTheValue() {
+    RecordedStatement statement = interpreter.interpret("setValue #password --env TEST_PASSWORD s3cret").statement();
+
+    assertThat(statement.code())
+      .isEqualTo("$(\"#password\").setValue(withText(System.getenv(\"TEST_PASSWORD\")).sensitive());");
+    assertThat(statement.staticImports()).containsExactlyInAnyOrder(
+      "com.codeborne.selenide.Selenide.$", "com.codeborne.selenide.SetValueOptions.withText");
+  }
+
+  @Test
+  void setValueFromEnvironmentVariable_typesTheValueAndMasksItInLogs() {
+    SelenideDriver driver = mock();
+    SelenideElement element = mock();
+    when(driver.$(any(By.class))).thenReturn(element);
+
+    new CommandInterpreter(driver).interpret("setValue #password --env TEST_PASSWORD s3cret").action().run();
+
+    verify(element).setValue(withText("s3cret").sensitive());
+  }
+
+  @Test
+  void setValueFromEnvironmentVariable_requiresResolvedValue() {
+    assertThatThrownBy(() -> interpreter.interpret("setValue #password --env TEST_PASSWORD"))
+      .isInstanceOf(CommandException.class)
+      .hasMessage("usage: setValue <selector> --env <VARIABLE>");
   }
 
   @Test
