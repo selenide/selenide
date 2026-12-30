@@ -206,5 +206,5 @@ storage-state commands. Page `snapshot`, tabs, console and network inspection ex
 * **Generating tests (codegen)** — [references/codegen.md](references/codegen.md)
 * **Selectors & conditions** — [references/selectors.md](references/selectors.md)
 * **Browser configuration & Grid** — [references/configuration.md](references/configuration.md)
-* **Build, install, sessions & daemon lifecycle** — [references/build-and-run.md](references/build-and-run.md)
+* **Install, sessions & daemon lifecycle** — [references/build-and-run.md](references/build-and-run.md)
 * **Scripting & CI** — [references/scripting.md](references/scripting.md)

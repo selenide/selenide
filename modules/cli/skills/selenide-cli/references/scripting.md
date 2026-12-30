@@ -8,15 +8,14 @@ of `selenide` invocations in a script.
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-CLI="java -jar $(ls modules/cli/build/libs/selenide-cli-*.jar)"   # or the 'selenide' launcher
 
-$CLI open --headless https://the-internet.herokuapp.com/login
-$CLI setValue "#username" tomsmith
-$CLI setValue "#password" "SuperSecretPassword!"
-$CLI click "button[type=submit]"
-$CLI should "text=You logged into a secure area!" visible
-$CLI save build/login-flow.java     # daemon writes the generated code
-$CLI close
+selenide open --headless https://the-internet.herokuapp.com/login
+selenide setValue "#username" tomsmith
+selenide setValue "#password" "SuperSecretPassword!"
+selenide click "button[type=submit]"
+selenide should "text=You logged into a secure area!" visible
+selenide save build/login-flow.java     # daemon writes the generated code
+selenide close
 ```
 
 Each action exits non-zero on failure, so `set -e` aborts the script at the first broken step.
@@ -24,10 +23,9 @@ Each action exits non-zero on failure, so `set -e` aborts the script at the firs
 ## Capture the generated code
 
 ```bash
-# ($CLI as defined above)
-$CLI code > build/GeneratedFlow.java     # stdout is just the snippet
+selenide code > build/GeneratedFlow.java     # stdout is just the snippet
 # or let the daemon write it:
-$CLI save build/GeneratedFlow.java
+selenide save build/GeneratedFlow.java
 ```
 
 ## Parallel / isolated sessions
