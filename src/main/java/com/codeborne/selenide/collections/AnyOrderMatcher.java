@@ -40,24 +40,10 @@ class AnyOrderMatcher {
    * It's needed for substrings: "o" matches both "One" and "Two", but "One" matches only "One".
    */
   private boolean findPair(int expectedIndex, boolean[] visited) {
-    return takeFreeText(expectedIndex) || takeOccupiedText(expectedIndex, visited);
-  }
-
-  private boolean takeFreeText(int expectedIndex) {
-    for (int i = 0; i < actualTexts.size(); i++) {
-      if (expectedIndexByActual[i] == NONE && matches(i, expectedIndex)) {
-        expectedIndexByActual[i] = expectedIndex;
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private boolean takeOccupiedText(int expectedIndex, boolean[] visited) {
     for (int i = 0; i < actualTexts.size(); i++) {
       if (!visited[i] && matches(i, expectedIndex)) {
         visited[i] = true;
-        if (findPair(expectedIndexByActual[i], visited)) {
+        if (expectedIndexByActual[i] == NONE || findPair(expectedIndexByActual[i], visited)) {
           expectedIndexByActual[i] = expectedIndex;
           return true;
         }
