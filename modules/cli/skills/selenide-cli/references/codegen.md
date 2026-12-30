@@ -31,10 +31,13 @@ import static com.codeborne.selenide.Selenide.open;
 
 open("https://example.com/login");
 $("#email").setValue("user@example.com");
-$("#password").setValue("secret");
+$("#password").setValue(System.getenv("TEST_PASSWORD"));
 $("button[type=submit]").click();
 $(byText("Welcome")).shouldBe(visible);
 ```
+
+`selenide code` prints recorded values as is, including passwords. The password line above was added by hand:
+see "Security" in [SKILL.md](../SKILL.md#security) for how to keep passwords out of the recording.
 
 ## Turning the snippet into a test class
 
@@ -53,7 +56,7 @@ class LoginTest {
   void login() {
     open("https://example.com/login");
     $("#email").setValue("user@example.com");
-    $("#password").setValue("secret");
+    $("#password").setValue(System.getenv("TEST_PASSWORD"));
     $("button[type=submit]").click();
     $(byText("Welcome")).shouldBe(visible);
   }
