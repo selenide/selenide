@@ -32,23 +32,13 @@ public class ExactTextsCaseSensitiveInAnyOrder extends ExactTexts {
       return rejected(message, actualTexts);
     }
 
-    for (int i = 0; i < expectedTextSize; i++) {
-      String expectedText = expectedTexts.get(i);
-      if (!find(actualTexts, expectedText)) {
-        String message = String.format("Text #%s not found: \"%s\"", i, expectedText);
-        return CheckResult.rejected(message, actualTexts);
-      }
+    int unmatched = new AnyOrderMatcher(actualTexts, expectedTexts,
+      Html.text::equalsCaseSensitive).findUnmatched();
+    if (unmatched >= 0) {
+      String message = String.format("Text #%s not found: \"%s\"", unmatched, expectedTexts.get(unmatched));
+      return rejected(message, actualTexts);
     }
     return CheckResult.accepted();
-  }
-
-  private boolean find(List<String> texts, String text) {
-    for (String actualText : texts) {
-      if (Html.text.equalsCaseSensitive(actualText, text)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   @Override

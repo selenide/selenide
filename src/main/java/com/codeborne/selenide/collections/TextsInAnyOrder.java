@@ -1,7 +1,6 @@
 package com.codeborne.selenide.collections;
 
 import com.codeborne.selenide.CheckResult;
-import com.codeborne.selenide.Config;
 import com.codeborne.selenide.Driver;
 import com.codeborne.selenide.impl.ElementCommunicator;
 import org.openqa.selenium.WebElement;
@@ -32,24 +31,13 @@ public class TextsInAnyOrder extends ExactTexts {
       return rejected(message, actualTexts);
     }
 
-    for (int i = 0; i < expectedTextsSize; i++) {
-      String expectedText = expectedTexts.get(i);
-      boolean found = find(driver.config(), actualTexts, expectedText);
-      if (!found) {
-        String message = String.format("Text #%s not found: \"%s\"", i, expectedText);
-        return CheckResult.rejected(message, actualTexts);
-      }
+    int unmatched = new AnyOrderMatcher(actualTexts, expectedTexts,
+      (actual, expected) -> matches(driver.config().textCheck(), actual, expected)).findUnmatched();
+    if (unmatched >= 0) {
+      String message = String.format("Text #%s not found: \"%s\"", unmatched, expectedTexts.get(unmatched));
+      return rejected(message, actualTexts);
     }
     return CheckResult.accepted();
-  }
-
-  private boolean find(Config config, List<String> texts, String text) {
-    for (String elementText : texts) {
-      if (matches(config.textCheck(), elementText, text)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   @Override
