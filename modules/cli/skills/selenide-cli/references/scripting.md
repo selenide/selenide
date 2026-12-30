@@ -12,17 +12,15 @@ mkdir -p build
 
 selenide open --headless https://the-internet.herokuapp.com/login
 selenide setValue "#username" tomsmith
-selenide setValue "#password" "$TEST_PASSWORD" > /dev/null   # do not print the password
-selenide undo                                               # do not record it either
+selenide setValue "#password" --env TEST_PASSWORD
 selenide click "button[type=submit]"
 selenide should "text=You logged into a secure area!" visible
 selenide code > build/login-flow.java     # write the generated code to a file
 selenide close
 ```
 
-The script takes the password from the `TEST_PASSWORD` environment variable (in CI, a secret). It is not in the generated
-code: add `$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());` there by hand
-(`withText` is from `com.codeborne.selenide.SetValueOptions`; `sensitive()` masks the value in logs and reports).
+The script takes the password from the `TEST_PASSWORD` environment variable (in CI, a secret). The value is neither printed
+nor written to the generated code, which reads the same variable.
 
 Each action exits non-zero on failure, so `set -e` aborts the script at the first broken step.
 

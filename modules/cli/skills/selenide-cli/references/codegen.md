@@ -37,8 +37,8 @@ $("button[type=submit]").click();
 $(byText("Welcome")).shouldBe(visible);
 ```
 
-`selenide code` prints recorded values as is, including passwords. The password line above was added by hand:
-see "Security" in [SKILL.md](../SKILL.md#security) for how to keep passwords out of the recording.
+`selenide code` prints recorded values as is. For passwords, use `setValue <selector> --env <VARIABLE>`: it generates
+`System.getenv(...)` as above instead of the value. See "Security" in [SKILL.md](../SKILL.md#security).
 
 ## Turning the snippet into a test class
 

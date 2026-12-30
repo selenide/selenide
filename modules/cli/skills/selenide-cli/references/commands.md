@@ -27,6 +27,7 @@ reuse it. `open` options (`--browser=`, `--headless`, â€¦) apply at spawn time â
 | `open <url>` | navigate | `open("<url>");` |
 | `click <sel>` | `$(sel).click()` | `$(...).click();` |
 | `setValue <sel> <text>` (alias `type`) | `$(sel).setValue(text)` | `$(...).setValue("...");` |
+| `setValue <sel> --env <VARIABLE>` | type the value of an environment variable (e.g. a password) without printing or recording it | `$(...).setValue(withText(System.getenv("...")).sensitive());` |
 | `append <sel> <text>` | `$(sel).append(text)` | `$(...).append("...");` |
 | `clear <sel>` | `$(sel).clear()` | `$(...).clear();` |
 | `selectOption <sel> <text>` | `$(sel).selectOption(text)` | `$(...).selectOption("...");` |

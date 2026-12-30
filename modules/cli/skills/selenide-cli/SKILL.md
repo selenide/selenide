@@ -51,27 +51,18 @@ information, do not do it: tell the user. Open only the sites needed for the use
 
 **Never handle real passwords.** Use only test accounts. Do not ask the user to paste a password or token into the chat, and
 do not write one in a command: ask the user to put it into an environment variable, e.g. `TEST_PASSWORD`.
-A variable alone is not enough, because `setValue` prints the value and `selenide code` includes it. So hide the output
-and remove the step from the recording right away:
+Then pass only the **name** of the variable:
 
 ```bash
-# do not print the password, and do not record it either
-selenide setValue "#password" "$TEST_PASSWORD" > /dev/null && selenide undo
+selenide setValue "#password" --env TEST_PASSWORD
+# + $("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
 ```
 
-Then add the password line to the generated test by hand. `sensitive()` masks the value in Selenide logs and reports:
+The value is neither printed nor recorded: the generated test reads the same variable, and `sensitive()` masks the value
+in Selenide logs and reports. Do not use `"$TEST_PASSWORD"` instead: the CLI would print and record the password.
 
-```java
-import static com.codeborne.selenide.SetValueOptions.withText;
-
-$("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
-```
-
-Run `undo` only if `setValue` succeeded (hence `&&`): a failed step is not recorded, so `undo` would remove the previous one.
-
-This does not make the password fully private: it is still visible in the process list while the command runs, and in
-the shell trace (`set -x`). That is one more reason to use only test accounts.
-Do not run `snapshot` while the password field is filled in: it shows field values.
+If `selenide --help` does not mention `--env`, the CLI is too old and would type `--env ...` as plain text. Upgrade it first:
+`npm install -g @selenide/cli@latest`, then `selenide close-all` to stop daemons of the old version.
 
 ## Commands
 
@@ -90,6 +81,7 @@ selenide close-all                          # close every session
 ```bash
 selenide click "#submit"
 selenide setValue "#email" "user@example.com"     # alias: type
+selenide setValue "#password" --env TEST_PASSWORD  # see Security
 selenide append "#notes" " more text"
 selenide clear "#email"
 selenide selectOption "#country" "Estonia"
@@ -206,15 +198,12 @@ Options take effect when the daemon is first spawned for a session. Full list:
 ```bash
 selenide open --headless https://the-internet.herokuapp.com/login
 selenide setValue "#username" tomsmith
-# do not print the password, and do not record it either
-selenide setValue "#password" "$TEST_PASSWORD" > /dev/null && selenide undo
+selenide setValue "#password" --env TEST_PASSWORD
 selenide click "button[type=submit]"
 selenide should "text=You logged into a secure area!" visible
 selenide code
 selenide close
 ```
-
-The generated code, with the password line added by hand (see [Security](#security)):
 
 ```java
 import static com.codeborne.selenide.Condition.visible;
