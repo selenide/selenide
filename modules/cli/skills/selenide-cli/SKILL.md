@@ -59,7 +59,9 @@ selenide setValue "#password" --env TEST_PASSWORD
 ```
 
 The value is neither printed nor recorded: the generated test reads the same variable, and `sensitive()` masks the value
-in Selenide logs and reports. Do not use `"$TEST_PASSWORD"` instead: the CLI would print and record the password.
+of this step in Selenide logs and reports. Do not use `"$TEST_PASSWORD"` instead: the CLI would print and record the password.
+
+Do not add assertions on the password field itself: if they fail in the generated test, the error message shows its value.
 
 If `selenide --help` does not mention `--env`, the CLI is too old and would type `--env ...` as plain text. Upgrade it first:
 `npm install -g @selenide/cli@latest`, then `selenide close-all` to stop daemons of the old version.
