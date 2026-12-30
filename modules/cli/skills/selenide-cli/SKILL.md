@@ -39,10 +39,6 @@ selenide code
 selenide close
 ```
 
-When working inside the Selenide repository itself, you can run a locally built CLI instead:
-`java -jar modules/cli/build/libs/selenide-cli-*.jar` (build it with `./gradlew :modules:cli:shadowJar`). See
-[references/build-and-run.md](references/build-and-run.md).
-
 ## Commands
 
 ### Lifecycle
