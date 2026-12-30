@@ -55,8 +55,8 @@ A variable alone is not enough, because `setValue` prints the value and `selenid
 and remove the step from the recording right away:
 
 ```bash
-selenide setValue "#password" "$TEST_PASSWORD" > /dev/null   # do not print the password
-selenide undo                                               # do not record it either
+# do not print the password, and do not record it either
+selenide setValue "#password" "$TEST_PASSWORD" > /dev/null && selenide undo
 ```
 
 Then add the password line to the generated test by hand. `sensitive()` masks the value in Selenide logs and reports:
@@ -67,6 +67,10 @@ import static com.codeborne.selenide.SetValueOptions.withText;
 $("#password").setValue(withText(System.getenv("TEST_PASSWORD")).sensitive());
 ```
 
+Run `undo` only if `setValue` succeeded (hence `&&`): a failed step is not recorded, so `undo` would remove the previous one.
+
+This does not make the password fully private: it is still visible in the process list while the command runs, and in
+the shell trace (`set -x`). That is one more reason to use only test accounts.
 Do not run `snapshot` while the password field is filled in: it shows field values.
 
 ## Commands
@@ -202,8 +206,8 @@ Options take effect when the daemon is first spawned for a session. Full list:
 ```bash
 selenide open --headless https://the-internet.herokuapp.com/login
 selenide setValue "#username" tomsmith
-selenide setValue "#password" "$TEST_PASSWORD" > /dev/null   # do not print the password
-selenide undo                                               # do not record it either
+# do not print the password, and do not record it either
+selenide setValue "#password" "$TEST_PASSWORD" > /dev/null && selenide undo
 selenide click "button[type=submit]"
 selenide should "text=You logged into a secure area!" visible
 selenide code
