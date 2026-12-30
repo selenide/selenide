@@ -1,6 +1,6 @@
 ---
 name: selenide-cli
-description: Automate a browser and generate Selenide Java via a stateless, per-invocation CLI over a background daemon.
+description: Automate a real browser from the command line and generate Selenide (Java) test code. Use when the user wants to write, record or debug Selenide UI tests, find selectors, or navigate, click, fill forms, read content and take screenshots on a web page.
 allowed-tools: Bash(selenide:*) Bash(java:*) Bash(./gradlew:*)
 ---
 
@@ -13,10 +13,26 @@ is its own process that connects to the daemon, runs one command, prints the res
 Successful commands are recorded (daemon-side, via `SelenideLogger`) and accumulate into runnable
 **Selenide Java**, printed by `selenide code`.
 
+## Prerequisites
+
+This skill needs the `selenide` command. Check it with `selenide --version`; if it is missing, install it from npm:
+
+```bash
+npm install -g @selenide/cli
+```
+
+It also requires **JDK 17+** (from `JAVA_HOME` if it is set, otherwise from `PATH`) and an installed browser
+(Chrome, Firefox, Edge, or Safari on macOS).
+
+If `selenide` is still not found after installation, add npm's global executables directory to `PATH`:
+- macOS/Linux: `export PATH="$(npm prefix -g)/bin:$PATH"`
+- Windows: add the directory printed by `npm prefix -g` itself (without `bin`)
+
 ## Quick start
 
 ```bash
 # open starts the daemon + browser and navigates
+# (Chrome by default; if it is not installed, add --browser=firefox, edge or safari)
 selenide open https://selenide.org
 # interact using selectors (CSS by default)
 selenide click "text=Quick Start"
@@ -26,10 +42,6 @@ selenide code
 # stop the browser + daemon
 selenide close
 ```
-
-If a `selenide` launcher is not on your PATH, use `java -jar modules/cli/build/libs/selenide-cli-*.jar`
-(build it once with `./gradlew :modules:cli:shadowJar`). See
-[references/build-and-run.md](references/build-and-run.md).
 
 ## Commands
 
@@ -198,5 +210,5 @@ storage-state commands. Page `snapshot`, tabs, console and network inspection ex
 * **Generating tests (codegen)** — [references/codegen.md](references/codegen.md)
 * **Selectors & conditions** — [references/selectors.md](references/selectors.md)
 * **Browser configuration & Grid** — [references/configuration.md](references/configuration.md)
-* **Build, install, sessions & daemon lifecycle** — [references/build-and-run.md](references/build-and-run.md)
+* **Install, sessions & daemon lifecycle** — [references/build-and-run.md](references/build-and-run.md)
 * **Scripting & CI** — [references/scripting.md](references/scripting.md)

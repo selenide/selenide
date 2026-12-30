@@ -8,15 +8,15 @@ of `selenide` invocations in a script.
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-CLI="java -jar $(ls modules/cli/build/libs/selenide-cli-*.jar)"   # or the 'selenide' launcher
+mkdir -p build
 
-$CLI open --headless https://the-internet.herokuapp.com/login
-$CLI setValue "#username" tomsmith
-$CLI setValue "#password" "SuperSecretPassword!"
-$CLI click "button[type=submit]"
-$CLI should "text=You logged into a secure area!" visible
-$CLI save build/login-flow.java     # daemon writes the generated code
-$CLI close
+selenide open --headless https://the-internet.herokuapp.com/login
+selenide setValue "#username" tomsmith
+selenide setValue "#password" "SuperSecretPassword!"
+selenide click "button[type=submit]"
+selenide should "text=You logged into a secure area!" visible
+selenide code > build/login-flow.java     # write the generated code to a file
+selenide close
 ```
 
 Each action exits non-zero on failure, so `set -e` aborts the script at the first broken step.
@@ -24,11 +24,14 @@ Each action exits non-zero on failure, so `set -e` aborts the script at the firs
 ## Capture the generated code
 
 ```bash
-# ($CLI as defined above)
-$CLI code > build/GeneratedFlow.java     # stdout is just the snippet
+mkdir -p build
+selenide code > build/GeneratedFlow.java     # stdout is just the snippet
 # or let the daemon write it:
-$CLI save build/GeneratedFlow.java
+selenide save build/GeneratedFlow.java
 ```
+
+Prefer `code >` in scripts. `save` resolves the path against the directory where the **daemon was started**, which
+may differ from the current one if `open` reused a running session. It also does not create missing directories.
 
 ## Parallel / isolated sessions
 

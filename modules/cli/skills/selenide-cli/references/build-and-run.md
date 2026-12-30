@@ -1,42 +1,24 @@
-# Build, install, sessions & daemon lifecycle
-
-`selenide-cli` is the `:modules:cli` module of the Selenide repo. It builds to a self-contained
-("fat") JAR that acts as both the client and the daemon.
+# Install, sessions & daemon lifecycle
 
 ## Requirements
 
-- JDK 17+ on `PATH` (`java -version`).
-- A browser (Chrome/Chromium, Firefox, or Edge). Selenium Manager downloads the driver on first run.
+- JDK 17+. If `JAVA_HOME` is set, it takes precedence over `PATH`, so it must point to JDK 17+ (or be unset).
+  Otherwise `java` is taken from `PATH` (`java -version`).
+- A browser (Chrome/Chromium, Firefox, Edge, or Safari on macOS). Selenium Manager downloads the driver on first run;
+  Safari uses the driver built into macOS (enable it once with `safaridriver --enable`).
 
-## Build
-
-```bash
-# from the Selenide repo root
-./gradlew :modules:cli:shadowJar
-# -> modules/cli/build/libs/selenide-cli-<version>.jar   (runnable, all deps bundled)
-java -jar modules/cli/build/libs/selenide-cli-*.jar --version
-```
-
-## Install a `selenide` launcher (recommended)
-
-A launcher keeps invocations short (`selenide click ...`) and — importantly — makes the daemon
-re-launch itself with the same classpath:
+## Install
 
 ```bash
-JAR=$(ls "$(pwd)"/modules/cli/build/libs/selenide-cli-*.jar)
-printf '#!/usr/bin/env bash\nexec java -jar "%s" "$@"\n' "$JAR" | sudo tee /usr/local/bin/selenide >/dev/null
-sudo chmod +x /usr/local/bin/selenide
-selenide open https://selenide.org
+npm install -g @selenide/cli
+selenide --version
 ```
-
-Without a launcher, prefix every command with `java -jar modules/cli/build/libs/selenide-cli-*.jar`.
 
 ## How the daemon is started
 
-`open` spawns the daemon as a **detached JVM** using the current process's classpath
-(`java -cp <java.class.path> com.codeborne.selenide.cli.SelenideCli __daemon --session=<s> …`). This
-works both from the fat JAR and from a Gradle/dev classpath. The daemon binds a loopback port and
-records it in `~/.selenide-cli/<session>.port`; its stdout/stderr go to `~/.selenide-cli/<session>.log`.
+`open` starts the daemon as a **detached background JVM**, which keeps running after the command exits.
+The daemon binds a loopback port and records it in `~/.selenide-cli/<session>.port`; its stdout/stderr
+go to `~/.selenide-cli/<session>.log`.
 
 ## Session lifecycle
 
@@ -50,24 +32,13 @@ selenide -s work close                 # stop the 'work' session
 selenide close-all                     # stop everything
 ```
 
-## Run from Gradle without building the JAR (dev)
-
-The daemon subprocess inherits the launching JVM's classpath, so this works too:
-
-```bash
-./gradlew :modules:cli:runCli --console=plain -PcliArgs="open --headless https://selenide.org"
-./gradlew :modules:cli:runCli --console=plain -PcliArgs="click #submit"
-```
-
-## Verify the build
-
-```bash
-./gradlew :modules:cli:check            # unit tests (incl. client↔daemon round-trip) + Checkstyle + SpotBugs
-./gradlew :modules:cli:chrome_headless  # end-to-end test (needs a browser)
-```
-
 ## Troubleshooting
 
+- **`command not found: selenide`** → install it (see above), or add npm's global executables directory to `PATH`:
+  `export PATH="$(npm prefix -g)/bin:$PATH"` on macOS/Linux; on Windows, the directory printed by
+  `npm prefix -g` itself (without `bin`).
+- **`Java 17+ is required`** or **`UnsupportedClassVersionError`** → install JDK 17+. If `JAVA_HOME` is set,
+  make it point to that JDK or unset it: an old or missing JDK in `JAVA_HOME` is used even if `PATH` has a newer one.
 - **`No open session '<name>'`** → run `selenide open <url>` first (for that `-s` name).
 - **Stale session** (daemon died) → `selenide list` shows `stale`; `selenide -s <name> open <url>`
   cleans it up and starts fresh, or delete `~/.selenide-cli/<name>.port`.
