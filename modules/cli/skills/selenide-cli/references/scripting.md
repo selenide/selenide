@@ -8,14 +8,14 @@ of `selenide` invocations in a script.
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p build     # `save` does not create missing directories
+mkdir -p build
 
 selenide open --headless https://the-internet.herokuapp.com/login
 selenide setValue "#username" tomsmith
 selenide setValue "#password" "SuperSecretPassword!"
 selenide click "button[type=submit]"
 selenide should "text=You logged into a secure area!" visible
-selenide save build/login-flow.java     # daemon writes the generated code
+selenide code > build/login-flow.java     # write the generated code to a file
 selenide close
 ```
 
@@ -29,6 +29,9 @@ selenide code > build/GeneratedFlow.java     # stdout is just the snippet
 # or let the daemon write it:
 selenide save build/GeneratedFlow.java
 ```
+
+Prefer `code >` in scripts. `save` resolves the path against the directory where the **daemon was started**, which
+may differ from the current one if `open` reused a running session. It also does not create missing directories.
 
 ## Parallel / isolated sessions
 

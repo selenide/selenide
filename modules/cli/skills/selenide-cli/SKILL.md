@@ -32,6 +32,7 @@ If `selenide` is still not found after installation, add npm's global executable
 
 ```bash
 # open starts the daemon + browser and navigates
+# (Chrome by default; if it is not installed, add --browser=firefox, edge or safari)
 selenide open https://selenide.org
 # interact using selectors (CSS by default)
 selenide click "text=Quick Start"
