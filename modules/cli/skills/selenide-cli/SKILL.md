@@ -1,6 +1,6 @@
 ---
 name: selenide-cli
-description: Automate a browser and generate Selenide Java via a stateless, per-invocation CLI over a background daemon.
+description: Automate a real browser from the command line and generate Selenide (Java) test code. Use when the user wants to write, record or debug Selenide UI tests, find selectors, or navigate, click, fill forms, read content and take screenshots on a web page.
 allowed-tools: Bash(selenide:*) Bash(java:*) Bash(./gradlew:*)
 ---
 
@@ -12,6 +12,18 @@ the session; each later invocation (`selenide click "#submit"`, `selenide code`,
 is its own process that connects to the daemon, runs one command, prints the result, and exits.
 Successful commands are recorded (daemon-side, via `SelenideLogger`) and accumulate into runnable
 **Selenide Java**, printed by `selenide code`.
+
+## Prerequisites
+
+This skill needs the `selenide` command. Check it with `selenide --version`; if it is missing, install it from npm:
+
+```bash
+npm install -g @selenide/cli
+```
+
+It also requires **JDK 17+** (on `PATH` or via `JAVA_HOME`) and an installed browser (Chrome, Firefox or Edge).
+If `selenide` is still not found after installation, add npm's global bin directory to `PATH`:
+`export PATH="$(npm prefix -g)/bin:$PATH"`.
 
 ## Quick start
 
@@ -27,8 +39,8 @@ selenide code
 selenide close
 ```
 
-If a `selenide` launcher is not on your PATH, use `java -jar modules/cli/build/libs/selenide-cli-*.jar`
-(build it once with `./gradlew :modules:cli:shadowJar`). See
+When working inside the Selenide repository itself, you can run a locally built CLI instead:
+`java -jar modules/cli/build/libs/selenide-cli-*.jar` (build it with `./gradlew :modules:cli:shadowJar`). See
 [references/build-and-run.md](references/build-and-run.md).
 
 ## Commands
