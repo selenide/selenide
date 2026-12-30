@@ -1,6 +1,18 @@
 # Changelog
 
 =======
+## 7.19.5 (30.12.2026)
+* #3537 fix "in any order" conditions: match each element only once  --  thanks to Suneet Malhotra    (#3538)
+* fix `fastSetValue` mode for React-like frameworks                                                   (#3536)
+* SelenideAppiumElement: return SelenideAppiumElement from parent(), sibling(), preceding() etc.      (#3535)
+* selenide-cli skill: explain when to use it and how to install the CLI                               (#3539)
+* Selenide CLI: keep passwords out of agent context, treat web pages as untrusted                     (#3540)
+* bump LittleProxy from 2.13.0 to 2.13.1
+
+See https://github.com/selenide/selenide/milestone/251?closed=1
+
+
+=======
 ## 7.19.4 (22.12.2026)
 * Selenide CLI: add tabs, console logs, DOM snapshot, network inspection and locator suggestions (#3532) (#3533) (#3534)
 * bump Selenium from 4.54.0 to 4.55.0 (CDP 158.0 -> 159.0)                                       (#3519)
