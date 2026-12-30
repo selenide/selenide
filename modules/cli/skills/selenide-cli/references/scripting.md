@@ -8,6 +8,7 @@ of `selenide` invocations in a script.
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
+mkdir -p build     # `save` does not create missing directories
 
 selenide open --headless https://the-internet.herokuapp.com/login
 selenide setValue "#username" tomsmith
@@ -23,6 +24,7 @@ Each action exits non-zero on failure, so `set -e` aborts the script at the firs
 ## Capture the generated code
 
 ```bash
+mkdir -p build
 selenide code > build/GeneratedFlow.java     # stdout is just the snippet
 # or let the daemon write it:
 selenide save build/GeneratedFlow.java

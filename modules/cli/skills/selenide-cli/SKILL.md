@@ -21,9 +21,12 @@ This skill needs the `selenide` command. Check it with `selenide --version`; if 
 npm install -g @selenide/cli
 ```
 
-It also requires **JDK 17+** (on `PATH` or via `JAVA_HOME`) and an installed browser (Chrome, Firefox or Edge).
-If `selenide` is still not found after installation, add npm's global bin directory to `PATH`:
-`export PATH="$(npm prefix -g)/bin:$PATH"`.
+It also requires **JDK 17+** (from `JAVA_HOME` if it is set, otherwise from `PATH`) and an installed browser
+(Chrome, Firefox, Edge, or Safari on macOS).
+
+If `selenide` is still not found after installation, add npm's global executables directory to `PATH`:
+- macOS/Linux: `export PATH="$(npm prefix -g)/bin:$PATH"`
+- Windows: add the directory printed by `npm prefix -g` itself (without `bin`)
 
 ## Quick start
 

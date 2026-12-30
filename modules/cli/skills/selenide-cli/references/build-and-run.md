@@ -2,8 +2,10 @@
 
 ## Requirements
 
-- JDK 17+ on `PATH` (`java -version`), or `JAVA_HOME` pointing at one.
-- A browser (Chrome/Chromium, Firefox, or Edge). Selenium Manager downloads the driver on first run.
+- JDK 17+. If `JAVA_HOME` is set, it takes precedence over `PATH`, so it must point to JDK 17+ (or be unset).
+  Otherwise `java` is taken from `PATH` (`java -version`).
+- A browser (Chrome/Chromium, Firefox, Edge, or Safari on macOS). Selenium Manager downloads the driver on first run;
+  Safari uses the driver built into macOS (enable it once with `safaridriver --enable`).
 
 ## Install
 
@@ -32,9 +34,11 @@ selenide close-all                     # stop everything
 
 ## Troubleshooting
 
-- **`command not found: selenide`** → install it (see above), or add npm's global bin directory to `PATH`:
-  `export PATH="$(npm prefix -g)/bin:$PATH"`.
-- **`Java 17+ is required`** → install JDK 17+, or point `JAVA_HOME` at one.
+- **`command not found: selenide`** → install it (see above), or add npm's global executables directory to `PATH`:
+  `export PATH="$(npm prefix -g)/bin:$PATH"` on macOS/Linux; on Windows, the directory printed by
+  `npm prefix -g` itself (without `bin`).
+- **`Java 17+ is required`** or **`UnsupportedClassVersionError`** → install JDK 17+. If `JAVA_HOME` is set,
+  make it point to that JDK or unset it: an old or missing JDK in `JAVA_HOME` is used even if `PATH` has a newer one.
 - **`No open session '<name>'`** → run `selenide open <url>` first (for that `-s` name).
 - **Stale session** (daemon died) → `selenide list` shows `stale`; `selenide -s <name> open <url>`
   cleans it up and starts fresh, or delete `~/.selenide-cli/<name>.port`.
