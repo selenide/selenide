@@ -80,7 +80,7 @@ Read-only commands for looking at the page; they never appear in the generated c
 | `tab close [n]` | close tab `n` (default: the active tab) |
 | `console [level]` | browser console log; `level` = `ALL` (default), `SEVERE`, `WARNING`, `INFO`. Chromium only |
 | `snapshot [--mode=<m>] [--all] [--depth=<n>] [selector]` | compact JSON snapshot of the page DOM. `--mode`: `action` (interactive elements only), `assert` (default: interactive + text), `full`. `--all` includes invisible elements. `selector` (CSS) is the root, default `body` |
-| `locator <sel>` | ranked Selenide locators for an element (`Recommended: …`, then `[stable] $("#id") (strategy: id)` …) |
+| `locator <sel>` | ranked Selenide locators for an element (`Recommended: …`, then `[stable] $("#id") (strategy: id)` …). Each locator is tried on the current page: one that does not find exactly this element is marked (e.g. `[ambiguous: matches 2 elements]`) and never recommended |
 | `network [urlPattern]` | list captured requests as `[n] GET url -> status mime time` (newest 100); needs `open --proxy-enabled` |
 | `network <n>` | status, duration and headers of request `[n]` |
 
