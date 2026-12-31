@@ -12,8 +12,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static com.codeborne.selenide.Condition.exist;
 import static java.util.Comparator.comparing;
 
 /**
@@ -29,24 +29,32 @@ public final class LocatorSuggestions {
   }
 
   public static String suggest(SelenideElement element) {
-    List<RankedLocator> locators = LOCATOR_GENERATOR.rank(extractElementInfo(element));
-    List<Suggestion> suggestions = locators.stream()
+    Map<String, Object> info = extractElementInfo(element);
+    List<Suggestion> suggestions = LOCATOR_GENERATOR.rank(info).stream()
       .map(locator -> check(locator, element))
       .sorted(comparing(Suggestion::exact).reversed())
       .toList();
-    return formatSuggestions(suggestions);
+    return formatSuggestions(suggestions.get(0).exact() ? suggestions : withTagLocator(suggestions, info, element));
+  }
+
+  /** The tag is a fragile locator, but it is better than none if this element is the only one with such tag. */
+  private static List<Suggestion> withTagLocator(List<Suggestion> suggestions, Map<String, Object> info, SelenideElement element) {
+    Suggestion tag = check(LOCATOR_GENERATOR.byTag(info), element);
+    return tag.exact() ? Stream.concat(Stream.of(tag), suggestions.stream()).toList() : suggestions;
   }
 
   /**
    * The page may be redrawn between finding the given element and trying the locator.
    * Then the two results cannot be compared, and the check is repeated.
+   * The element may also be missing for a moment. {@link SelenideElement#getWrappedElement()} waits for it,
+   * and works with soft assertions too.
    */
   private static Suggestion check(RankedLocator locator, SelenideElement element) {
-    WebElement target = waitForElement(element);
+    WebElement target = element.getWrappedElement();
     Suggestion suggestion = check(locator, findElements(element.getWrappedDriver(), locator.by()), target);
 
     for (int attempt = 1; attempt < MAX_ATTEMPTS && !suggestion.exact(); attempt++) {
-      WebElement current = waitForElement(element);
+      WebElement current = element.getWrappedElement();
       if (current.equals(target)) {
         break;
       }
@@ -54,14 +62,6 @@ public final class LocatorSuggestions {
       suggestion = check(locator, findElements(element.getWrappedDriver(), locator.by()), target);
     }
     return suggestion;
-  }
-
-  /**
-   * {@link SelenideElement#toWebElement()} does not wait, but the element may be missing for a moment during a redraw.
-   */
-  private static WebElement waitForElement(SelenideElement element) {
-    element.should(exist);
-    return element.toWebElement();
   }
 
   private static Suggestion check(RankedLocator locator, List<WebElement> found, WebElement target) {

@@ -51,9 +51,13 @@ public class LocatorGenerator {
         "text", "fragile if i18n"));
     }
     if (locators.isEmpty()) {
-      locators.add(cssLocator(tag, "tag", "fragile"));
+      locators.add(byTag(element));
     }
     return locators;
+  }
+
+  RankedLocator byTag(Map<String, Object> element) {
+    return cssLocator((String) element.get("tag"), "tag", "fragile");
   }
 
   private static RankedLocator cssLocator(String css, String strategy, String confidence) {
