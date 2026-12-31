@@ -179,6 +179,9 @@ class InspectionCommandsTest {
     SelenideElement element = mock();
     when(element.getTagName()).thenReturn("input");
     when(element.getAttribute("id")).thenReturn("email");
+    when(element.getWrappedDriver()).thenReturn(webDriver);
+    when(element.toWebElement()).thenReturn(element);
+    when(webDriver.findElements(By.cssSelector("#email"))).thenReturn(List.of(element));
     when(driver.$(By.cssSelector("#email"))).thenReturn(element);
 
     Result result = run("locator", "#email");
@@ -191,6 +194,7 @@ class InspectionCommandsTest {
   void locatorAcceptsUnquotedMultiWordSelector() {
     SelenideElement element = mock();
     when(element.getTagName()).thenReturn("a");
+    when(element.getWrappedDriver()).thenReturn(webDriver);
     when(driver.$(Selectors.byText("Sign In"))).thenReturn(element);
 
     assertThat(run("locator", "text=Sign", "In").ok()).isTrue();
