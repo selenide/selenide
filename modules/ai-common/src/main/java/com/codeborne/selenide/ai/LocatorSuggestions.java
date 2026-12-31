@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.codeborne.selenide.Condition.exist;
 import static java.util.Comparator.comparing;
 
 /**
@@ -41,11 +42,11 @@ public final class LocatorSuggestions {
    * Then the two results cannot be compared, and the check is repeated.
    */
   private static Suggestion check(RankedLocator locator, SelenideElement element) {
-    WebElement target = element.toWebElement();
+    WebElement target = waitForElement(element);
     Suggestion suggestion = check(locator, findElements(element.getWrappedDriver(), locator.by()), target);
 
     for (int attempt = 1; attempt < MAX_ATTEMPTS && !suggestion.exact(); attempt++) {
-      WebElement current = element.toWebElement();
+      WebElement current = waitForElement(element);
       if (current.equals(target)) {
         break;
       }
@@ -53,6 +54,14 @@ public final class LocatorSuggestions {
       suggestion = check(locator, findElements(element.getWrappedDriver(), locator.by()), target);
     }
     return suggestion;
+  }
+
+  /**
+   * {@link SelenideElement#toWebElement()} does not wait, but the element may be missing for a moment during a redraw.
+   */
+  private static WebElement waitForElement(SelenideElement element) {
+    element.should(exist);
+    return element.toWebElement();
   }
 
   private static Suggestion check(RankedLocator locator, List<WebElement> found, WebElement target) {
