@@ -24,3 +24,4 @@ classes
 # Ignore all binary files
 modules/*/bin
 statics/bin
+/skills-lock.json
