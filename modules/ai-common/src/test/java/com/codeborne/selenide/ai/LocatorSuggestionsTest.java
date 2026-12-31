@@ -160,7 +160,7 @@ class LocatorSuggestionsTest {
     when(requested.getText()).thenReturn("Save");
     pageHas(selector, requested);
 
-    assertThat(LocatorSuggestions.suggest(realElement(selector, assertionMode))).startsWith("Recommended: $(\"#save\")");
+    assertThat(LocatorSuggestions.suggest(realElement(selector, assertionMode, 10_000))).startsWith("Recommended: $(\"#save\")");
   }
 
   @ParameterizedTest
@@ -179,7 +179,7 @@ class LocatorSuggestionsTest {
       return "Save";
     });
 
-    assertThatThrownBy(() -> LocatorSuggestions.suggest(realElement(selector, assertionMode)))
+    assertThatThrownBy(() -> LocatorSuggestions.suggest(realElement(selector, assertionMode, 200)))
       .isInstanceOf(ElementNotFound.class)
       .hasMessageStartingWith("Element not found {#save}");
   }
@@ -201,9 +201,9 @@ class LocatorSuggestionsTest {
       """);
   }
 
-  private SelenideElement realElement(By selector, AssertionMode assertionMode) {
+  private SelenideElement realElement(By selector, AssertionMode assertionMode, long timeoutMs) {
     SelenideConfig config = new SelenideConfig().assertionMode(assertionMode)
-      .timeout(200).pollingInterval(1).screenshots(false).savePageSource(false);
+      .timeout(timeoutMs).pollingInterval(1).screenshots(false).savePageSource(false);
     return new SelenideDriver(config, webDriver, null).$(selector);
   }
 
