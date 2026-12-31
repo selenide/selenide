@@ -180,7 +180,7 @@ class InspectionCommandsTest {
     when(element.getTagName()).thenReturn("input");
     when(element.getAttribute("id")).thenReturn("email");
     when(element.getWrappedDriver()).thenReturn(webDriver);
-    when(element.toWebElement()).thenReturn(element);
+    when(element.getWrappedElement()).thenReturn(element);
     when(webDriver.findElements(By.cssSelector("#email"))).thenReturn(List.of(element));
     when(driver.$(By.cssSelector("#email"))).thenReturn(element);
 
@@ -195,7 +195,7 @@ class InspectionCommandsTest {
     SelenideElement element = mock();
     when(element.getTagName()).thenReturn("a");
     when(element.getWrappedDriver()).thenReturn(webDriver);
-    when(element.toWebElement()).thenReturn(element);
+    when(element.getWrappedElement()).thenReturn(element);
     when(driver.$(Selectors.byText("Sign In"))).thenReturn(element);
 
     assertThat(run("locator", "text=Sign", "In").ok()).isTrue();
