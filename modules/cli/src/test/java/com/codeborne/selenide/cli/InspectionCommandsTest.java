@@ -195,6 +195,7 @@ class InspectionCommandsTest {
     SelenideElement element = mock();
     when(element.getTagName()).thenReturn("a");
     when(element.getWrappedDriver()).thenReturn(webDriver);
+    when(element.toWebElement()).thenReturn(element);
     when(driver.$(Selectors.byText("Sign In"))).thenReturn(element);
 
     assertThat(run("locator", "text=Sign", "In").ok()).isTrue();
