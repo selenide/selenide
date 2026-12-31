@@ -113,6 +113,7 @@ class SelenideCliIntegrationTest {
         <p id='alice'><button data-testid='edit'>Edit</button><button data-testid='delete' id='delete-alice'>Delete</button></p>
         <p id='bob'><button data-testid='edit'>Edit</button><button data-testid='delete' id='delete-bob'>Delete</button></p>
         <my:tag class='greeting'>Hello</my:tag>
+        <a><span>Sign in</span></a>
       </body></html>""", UTF_8);
     String session = "itest-locator-" + System.nanoTime();
 
@@ -130,6 +131,8 @@ class SelenideCliIntegrationTest {
       assertThat(capture("-s", session, "locator", ".greeting").out)
         .contains("Recommended: $(byText(\"Hello\"))")
         .contains("2. [matches no elements] $(\"my:tag.greeting\")");
+      assertThat(capture("-s", session, "locator", "a").out)
+        .contains("1. [matches a part inside this element] $(byText(\"Sign in\"))");
     }
     finally {
       cli("-s", session, "close");
