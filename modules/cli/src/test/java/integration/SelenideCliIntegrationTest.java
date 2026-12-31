@@ -132,7 +132,9 @@ class SelenideCliIntegrationTest {
         .contains("Recommended: $(byText(\"Hello\"))")
         .contains("2. [matches no elements] $(\"my:tag.greeting\")");
       assertThat(capture("-s", session, "locator", "a").out)
-        .contains("1. [matches a part inside this element] $(byText(\"Sign in\"))");
+        .contains("Recommended: $(\"a\")")
+        .contains("1. [fragile] $(\"a\")")
+        .contains("2. [matches a part inside this element] $(byText(\"Sign in\"))");
     }
     finally {
       cli("-s", session, "close");
