@@ -4,6 +4,7 @@ import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.ai.LocatorGenerator.RankedLocator;
 import org.openqa.selenium.By;
 import org.openqa.selenium.InvalidSelectorException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -20,6 +21,7 @@ import static java.util.Comparator.comparing;
  */
 public final class LocatorSuggestions {
   private static final LocatorGenerator LOCATOR_GENERATOR = new LocatorGenerator();
+  private static final int MAX_ATTEMPTS = 3;
   private static final String NO_RECOMMENDATION = "none (no locator below finds exactly this element)";
 
   private LocatorSuggestions() {
@@ -27,13 +29,30 @@ public final class LocatorSuggestions {
 
   public static String suggest(SelenideElement element) {
     List<RankedLocator> locators = LOCATOR_GENERATOR.rank(extractElementInfo(element));
-    WebDriver webDriver = element.getWrappedDriver();
-    WebElement target = element.toWebElement();
     List<Suggestion> suggestions = locators.stream()
-      .map(locator -> check(locator, findElements(webDriver, locator.by()), target))
+      .map(locator -> check(locator, element))
       .sorted(comparing(Suggestion::exact).reversed())
       .toList();
     return formatSuggestions(suggestions);
+  }
+
+  /**
+   * The page may be redrawn between finding the given element and trying the locator.
+   * Then the two results cannot be compared, and the check is repeated.
+   */
+  private static Suggestion check(RankedLocator locator, SelenideElement element) {
+    WebElement target = element.toWebElement();
+    Suggestion suggestion = check(locator, findElements(element.getWrappedDriver(), locator.by()), target);
+
+    for (int attempt = 1; attempt < MAX_ATTEMPTS && !suggestion.exact(); attempt++) {
+      WebElement current = element.toWebElement();
+      if (current.equals(target)) {
+        break;
+      }
+      target = current;
+      suggestion = check(locator, findElements(element.getWrappedDriver(), locator.by()), target);
+    }
+    return suggestion;
   }
 
   private static Suggestion check(RankedLocator locator, List<WebElement> found, WebElement target) {
@@ -43,9 +62,20 @@ public final class LocatorSuggestions {
     if (found.size() > 1) {
       return new Suggestion(locator, false, "ambiguous: matches " + found.size() + " elements");
     }
-    return found.get(0).equals(target) ?
-      new Suggestion(locator, true, locator.confidence()) :
-      new Suggestion(locator, false, "matches another element");
+    if (found.get(0).equals(target)) {
+      return new Suggestion(locator, true, locator.confidence());
+    }
+    return new Suggestion(locator, false,
+      isInside(target, locator.by(), found.get(0)) ? "matches a part inside this element" : "matches another element");
+  }
+
+  private static boolean isInside(WebElement target, By by, WebElement found) {
+    try {
+      return target.findElements(by).contains(found);
+    }
+    catch (StaleElementReferenceException ignore) {
+      return false;
+    }
   }
 
   private static List<WebElement> findElements(WebDriver webDriver, By by) {
