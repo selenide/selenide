@@ -5,15 +5,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.InvalidSelectorException;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
 import java.util.List;
 
+import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Selectors.byAttribute;
 import static com.codeborne.selenide.Selectors.byText;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -131,6 +134,20 @@ class LocatorSuggestionsTest {
     assertThat(LocatorSuggestions.suggest(element))
       .startsWith("Recommended: $(\"#save\")")
       .contains("1. [stable] $(\"#save\") (strategy: id)");
+  }
+
+  @Test
+  void waitsForElementThatIsMissingWhilePageIsRedrawn() {
+    when(element.getTagName()).thenReturn("button");
+    when(element.getAttribute("id")).thenReturn("save");
+    when(element.toWebElement()).thenThrow(new NoSuchElementException("page is being redrawn"));
+    when(element.should(exist)).thenAnswer(invocation -> {
+      doReturn(requested).when(element).toWebElement();
+      return element;
+    });
+    pageHas(By.cssSelector("#save"), requested);
+
+    assertThat(LocatorSuggestions.suggest(element)).startsWith("Recommended: $(\"#save\")");
   }
 
   private void pageHas(By locator, WebElement... elements) {
