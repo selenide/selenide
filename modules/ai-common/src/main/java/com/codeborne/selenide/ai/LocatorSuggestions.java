@@ -1,24 +1,60 @@
 package com.codeborne.selenide.ai;
 
 import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.ai.LocatorGenerator.RankedLocator;
+import org.openqa.selenium.By;
+import org.openqa.selenium.InvalidSelectorException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static java.util.Comparator.comparing;
+
 /**
  * Ranked Selenide locator suggestions for an element, shared by Selenide CLI and Selenide MCP.
+ * Every locator is tried on the current page: only a locator that finds exactly the given element can be recommended.
  */
 public final class LocatorSuggestions {
   private static final LocatorGenerator LOCATOR_GENERATOR = new LocatorGenerator();
+  private static final String NO_RECOMMENDATION = "none (no locator below finds exactly this element)";
 
   private LocatorSuggestions() {
   }
 
   public static String suggest(SelenideElement element) {
-    List<LocatorGenerator.RankedLocator> locators = LOCATOR_GENERATOR.rank(extractElementInfo(element));
-    return formatLocators(locators, LOCATOR_GENERATOR.recommended(locators));
+    List<RankedLocator> locators = LOCATOR_GENERATOR.rank(extractElementInfo(element));
+    WebDriver webDriver = element.getWrappedDriver();
+    WebElement target = element.toWebElement();
+    List<Suggestion> suggestions = locators.stream()
+      .map(locator -> check(locator, findElements(webDriver, locator.by()), target))
+      .sorted(comparing(Suggestion::exact).reversed())
+      .toList();
+    return formatSuggestions(suggestions);
+  }
+
+  private static Suggestion check(RankedLocator locator, List<WebElement> found, WebElement target) {
+    if (found.isEmpty()) {
+      return new Suggestion(locator, false, "matches no elements");
+    }
+    if (found.size() > 1) {
+      return new Suggestion(locator, false, "ambiguous: matches " + found.size() + " elements");
+    }
+    return found.get(0).equals(target) ?
+      new Suggestion(locator, true, locator.confidence()) :
+      new Suggestion(locator, false, "matches another element");
+  }
+
+  private static List<WebElement> findElements(WebDriver webDriver, By by) {
+    try {
+      return webDriver.findElements(by);
+    }
+    catch (InvalidSelectorException ignore) {
+      return List.of();
+    }
   }
 
   private static Map<String, Object> extractElementInfo(SelenideElement el) {
@@ -53,17 +89,20 @@ public final class LocatorSuggestions {
     }
   }
 
-  private static String formatLocators(
-    List<LocatorGenerator.RankedLocator> locators, String recommended) {
+  private static String formatSuggestions(List<Suggestion> suggestions) {
+    Suggestion best = suggestions.get(0);
+
     StringBuilder sb = new StringBuilder();
-    sb.append("Recommended: ").append(recommended).append("\n\n");
+    sb.append("Recommended: ").append(best.exact() ? best.locator().code() : NO_RECOMMENDATION).append("\n\n");
     sb.append("Ranked locators:\n");
-    for (int i = 0; i < locators.size(); i++) {
-      LocatorGenerator.RankedLocator l = locators.get(i);
-      sb.append(i + 1).append(". [").append(l.confidence()).append("] ")
-        .append(l.code())
-        .append(" (strategy: ").append(l.strategy()).append(")\n");
+    for (int i = 0; i < suggestions.size(); i++) {
+      Suggestion suggestion = suggestions.get(i);
+      sb.append(i + 1).append(". [").append(suggestion.label()).append("] ")
+        .append(suggestion.locator().code())
+        .append(" (strategy: ").append(suggestion.locator().strategy()).append(")\n");
     }
     return sb.toString();
   }
+
+  private record Suggestion(RankedLocator locator, boolean exact, String label) { }
 }
