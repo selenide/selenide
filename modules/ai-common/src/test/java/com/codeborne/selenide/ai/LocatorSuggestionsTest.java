@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.InvalidSelectorException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -101,6 +102,35 @@ class LocatorSuggestionsTest {
     assertThat(LocatorSuggestions.suggest(element))
       .startsWith("Recommended: $(byText(\"Hello\"))")
       .contains("2. [matches no elements] $(\"my:tag.btn\") (strategy: css)");
+  }
+
+  @Test
+  void marksLocatorThatFindsPartInsideRequestedElement() {
+    when(element.getTagName()).thenReturn("button");
+    when(element.getText()).thenReturn("Save");
+    pageHas(byText("Save"), other);
+    when(requested.findElements(byText("Save"))).thenReturn(List.of(other));
+
+    assertThat(LocatorSuggestions.suggest(element)).isEqualTo("""
+      Recommended: none (no locator below finds exactly this element)
+
+      Ranked locators:
+      1. [matches a part inside this element] $(byText("Save")) (strategy: text)
+      """);
+  }
+
+  @Test
+  void repeatsCheckIfPageWasRedrawnInTheMiddle() {
+    WebElement redrawn = mock();
+    when(element.getTagName()).thenReturn("button");
+    when(element.getAttribute("id")).thenReturn("save");
+    when(element.toWebElement()).thenReturn(requested, redrawn);
+    when(requested.findElements(By.cssSelector("#save"))).thenThrow(new StaleElementReferenceException("redrawn"));
+    pageHas(By.cssSelector("#save"), redrawn);
+
+    assertThat(LocatorSuggestions.suggest(element))
+      .startsWith("Recommended: $(\"#save\")")
+      .contains("1. [stable] $(\"#save\") (strategy: id)");
   }
 
   private void pageHas(By locator, WebElement... elements) {
