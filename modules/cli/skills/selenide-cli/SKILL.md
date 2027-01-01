@@ -1,7 +1,7 @@
 ---
 name: selenide-cli
 description: Automate a real browser from the command line and generate Selenide (Java) test code. Use when the user wants to write, record or debug Selenide UI tests, find selectors, or navigate, click, fill forms, read content and take screenshots on a web page.
-allowed-tools: Bash(selenide:*) Bash(java:*) Bash(./gradlew:*)
+allowed-tools: Bash(selenide:*)
 ---
 
 # Browser automation & codegen with selenide-cli

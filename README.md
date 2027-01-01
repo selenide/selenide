@@ -58,6 +58,9 @@ selenide install --skills
 
 For more details, see [AI setup](https://selenide.org/ai.html#setup).
 
+[Selenide CLI in the Official skills segistry](https://www.skills.sh/selenide/selenide/selenide-cli)
+
+
 ### Selenide MCP
 Just create file `.mcp.json` in your project:
 ```json
