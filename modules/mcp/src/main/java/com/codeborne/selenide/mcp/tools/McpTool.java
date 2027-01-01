@@ -66,7 +66,7 @@ abstract class McpTool {
         try {
           return execute(request.arguments());
         }
-        catch (Exception e) {
+        catch (Exception | AssertionError e) {
           return error(e, errorContext(request.arguments()));
         }
       })
@@ -96,7 +96,7 @@ abstract class McpTool {
       .build();
   }
 
-  protected McpSchema.CallToolResult error(Exception e, String context) {
+  protected McpSchema.CallToolResult error(Throwable e, String context) {
     return McpSchema.CallToolResult.builder()
       .content(List.of(
         new McpSchema.TextContent(ERROR_HANDLER.formatError(e, context))))

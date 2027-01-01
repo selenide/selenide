@@ -106,6 +106,43 @@ class SelenideCliIntegrationTest {
   }
 
   @Test
+  void recommendsOnlyLocatorThatFindsExactlyTheRequestedElement() throws IOException {
+    Path page = Files.createTempFile("selenide-cli", ".html");
+    Files.writeString(page, """
+      <html><body>
+        <p id='alice'><button data-testid='edit'>Edit</button><button data-testid='delete' id='delete-alice'>Delete</button></p>
+        <p id='bob'><button data-testid='edit'>Edit</button><button data-testid='delete' id='delete-bob'>Delete</button></p>
+        <my:tag class='greeting'>Hello</my:tag>
+        <a><span>Sign in</span></a>
+      </body></html>""", UTF_8);
+    String session = "itest-locator-" + System.nanoTime();
+
+    try {
+      assertThat(cli("-s", session, "open", "--headless", "--browser=chrome", page.toUri().toString())).isZero();
+
+      assertThat(capture("-s", session, "locator", "#bob [data-testid=delete]").out)
+        .contains("Recommended: $(\"#delete-bob\")")
+        .contains("1. [stable] $(\"#delete-bob\")")
+        .contains("2. [ambiguous: matches 2 elements] $(byAttribute(\"data-testid\", \"delete\"))");
+      assertThat(capture("-s", session, "locator", "#bob [data-testid=edit]").out)
+        .contains("Recommended: none")
+        .contains("1. [ambiguous: matches 2 elements] $(byAttribute(\"data-testid\", \"edit\"))")
+        .doesNotContain("[stable]");
+      assertThat(capture("-s", session, "locator", ".greeting").out)
+        .contains("Recommended: $(byText(\"Hello\"))")
+        .contains("2. [matches no elements] $(\"my:tag.greeting\")");
+      assertThat(capture("-s", session, "locator", "a").out)
+        .contains("Recommended: $(\"a\")")
+        .contains("1. [fragile] $(\"a\")")
+        .contains("2. [matches a part inside this element] $(byText(\"Sign in\"))");
+    }
+    finally {
+      cli("-s", session, "close");
+      Files.deleteIfExists(page);
+    }
+  }
+
+  @Test
   void networkCommandRequiresProxyAndListsRequestsWhenEnabled() throws IOException {
     Path page = Files.createTempFile("selenide-cli", ".html");
     Files.writeString(page, "<html><body>hi</body></html>", UTF_8);
