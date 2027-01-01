@@ -1049,7 +1049,7 @@ See PR #1838.
 * #1593 Publish Selenide as separate artifacts: selenide.jar, selenide-proxy.jar, selenide-testng.jar etc.
 * #1581 report exact actual value at the moment of failure
 * Remove lots of deprecated methods  --  thanks @BorisOsipov for PR https://github.com/selenide/selenide/pull/1607/files
-* Remove support for "legacy_firefox" (upto ESR 52)
+* Remove support for "legacy_firefox" (up to ESR 52)
 * #1619 remove setting "startMaximized" - use "browserSize" instead
 * #1619 remove setting "versatileSetValue" - use "selectOptionByValue" or "selectRadio" instead
 * Make Selenide.sleep(N) guarantee the sleep duration

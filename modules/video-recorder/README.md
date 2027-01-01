@@ -31,7 +31,7 @@ implementation("com.codeborne:selenide-video-recorder:LAST_VERSION_OF_SELENIDE")
 Example of test is [here](../video-recorder-junit/src/test/java/integration/videorecorder/junit5/VideoRecorderJunit1Test.java)
 
 P.S. If needed, you can get reference to the recorded video file.
-This method should be called in the same as the test itself: 
+This method should be called in the same thread as the test itself: 
 
 ```java
 Optional<Path> videoFile = VideoRecorderExtension.getRecordedVideo();
@@ -46,7 +46,7 @@ Optional<Path> videoFile = VideoRecorderExtension.getRecordedVideo();
 Example of test is [here](../video-recorder-testng/src/test/java/integration/videorecorder/testng/VideoRecorderTestNg1Test.java)
 
 P.S. If needed, you can get reference to the recorded video file.  
-This method should be called in the same as the test itself:
+This method should be called in the same thread as the test itself:
 
 ```java
 Optional<Path> videoFile = VideoRecorderListener.getRecordedVideo();
@@ -114,9 +114,9 @@ videoRecorder.finish();
 Video recorder starts at the beginning of your test, 
 and constantly takes screenshots of a current browser window (using a standard WebDriver API).
 
-When the test finishes, the recorder puts all these screenshots together into a video file using [FFMPeg](https://ffmpeg.org/).
+When the test finishes, the recorder puts all these screenshots together into a video file using [FFmpeg](https://ffmpeg.org/).
 
-The `selenide-video-recorder` module requires installed FFMPeg on system.
+The `selenide-video-recorder` module requires installed FFmpeg on system.
 
 Feel free to share your [experience](https://github.com/selenide/selenide/discussions)
 and [suggestions](https://github.com/selenide/selenide/issues/new)!

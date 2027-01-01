@@ -20,7 +20,7 @@ We are going to implement more features like reading logs and videos from Moon.
 
 ## Usage
 1. Import `com.codeborne:selenide-moon:7.19.5`
-2. Use these methods as usually:
+2. Use these methods as usual:
    - `$.download(file().withMethod(FOLDER)); // or CDP or HTTPGET or PROXY`
    - `clipboard().setText("Moonlight Shadow");`
    - `clipboard().shouldHave(content("Moonlight Shadow"));`

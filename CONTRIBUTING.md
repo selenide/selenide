@@ -9,7 +9,7 @@ It doesn't necessarily have to be code. There are many ways you can help Selenid
 - Discuss ideas in [our brainstorms](https://github.com/selenide/selenide/issues?q=is%3Aissue+is%3Aopen+label%3Abrainstorm)
 - Give your feedback on [feature requests](https://github.com/selenide/selenide/issues?q=is%3Aissue+is%3Aopen+label%3Afeature)
 - Help to justify or protest requests that [we are not sure about](https://github.com/selenide/selenide/issues?q=is%3Aissue+is%3Aopen+label%3A%22not+sure%22)
-- Help to reproduce an issue that [we cannot reproduce](https://github.com/selenide/selenide/issues?q=is%3Aissue+is%3Aclosed+label%3A%22cannot+preproduce%22)
+- Help to reproduce an issue that [we cannot reproduce](https://github.com/selenide/selenide/issues?q=is%3Aissue+is%3Aclosed+label%3A%22cannot+reproduce%22)
 - Make code review for any of [pull requests](https://github.com/selenide/selenide/pulls)  -  especially with label "not sure".
 - And finally, code! 
   - Find any [issue with label "help wanted"](https://github.com/selenide/selenide/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
@@ -20,9 +20,9 @@ It doesn't necessarily have to be code. There are many ways you can help Selenid
 ## Branches
 Selenide has a very simple branching strategy
 - The latest state is always in `main` branch
-- Every bugfix/feature is developed in a separate branches created from `main` branch
-- Once bugfix/feature is accepted, someone of maintainers merges it to `main` branch
-- When we make a release, we make it from `main` branches
+- Every bugfix/feature is developed in a separate branch created from `main` branch
+- Once bugfix/feature is accepted, one of the maintainers merges it to `main` branch
+- When we make a release, we make it from `main` branch
 
 ## How to send a pull request?
 - Create a GitHub account
@@ -76,8 +76,13 @@ Selenide project has two types of tests: unit tests and UI tests.
 
 ## Continuous integration
 
-Selenide uses [Travis CI](https://travis-ci.org/github/selenide/selenide/branches) to automatically build any branches and pull requests, running all the automated tests.  
-However, you don't need to open Travis in most cases. When you send a pull request, you will see its build status right in the PR.  
+Selenide uses [GitHub Actions](https://github.com/selenide/selenide/actions/workflows/test.yml) to automatically run tests for every pull request and every push to the `main` branch. It runs unit tests, and UI tests in different browsers on Linux and Windows (except when only documentation is changed).
+
+You can see the build status right in your pull request. If some check fails:
+- Click the failed check to see its log.
+- Download the `test-report-*` artifact from the "Summary" page of the build. It contains test reports and screenshots.
+
+Android and iOS tests are skipped in pull requests from forks because they need a secret key. Don't worry about it.
 
 ## Welcome to the club!
 Feel free to fork, clone, build, run tests and contribute pull requests for Selenide!

@@ -10,7 +10,7 @@ There are only a few things that might not work: proxy and downloading files.
 1. Selenide proxy generally works with Selenium Grid, except one case: when tests and Selenium Grid are run on different machines, 
 and "test machine" is not accessible from "grid machine". 
 2. Downloading files: Selenide has 4 methods for downloading files: `HTTPGET`, `PROXY`, `FOLDER` and `CDP`.   
-   * `HTTPGET` and `PROXY` work in Selenium Grid as usually
+   * `HTTPGET` and `PROXY` work in Selenium Grid as usual
    * `FOLDER` and `CDP` don't work in Selenium Grid because the downloads folder is inside the container.   
 
 This problem is addressed by `selenide-grid` plugin: _it can get files from Selenium Grid container_. 
@@ -26,7 +26,7 @@ Currently, the plugin supports the following features:
 ## Usage
 1. Import `com.codeborne:selenide-grid:7.19.5`
 2. Set `Configuration.fileDownload = FOLDER; // or CDP or HTTPGET or PROXY`
-3. Use method `$.download()` as usually.
+3. Use method `$.download()` as usual.
 
 ## How it works?
 When you call `$("a#report").download()` method, `selenide-grid` plugin

@@ -14,7 +14,7 @@
 ## What is Selenide?
 
 Selenide is a framework for writing easy-to-read and easy-to-maintain automated tests in Java.
-It defines concise fluent API, natural language assertions and does some magic for ajax-based applications to let you focus entirely on the business logic of your tests.
+It provides a concise fluent API and natural language assertions, and automatically waits for dynamic page content, so you can focus entirely on the business logic of your tests.
 
 Selenide is based on and is compatible with Selenium WebDriver 4.0+
 
@@ -58,7 +58,7 @@ selenide install --skills
 
 For more details, see [AI setup](https://selenide.org/ai.html#setup).
 
-[Selenide CLI in the Official skills segistry](https://www.skills.sh/selenide/selenide/selenide-cli)
+[Selenide CLI in the Official skills registry](https://www.skills.sh/selenide/selenide/selenide-cli)
 
 
 ### Selenide MCP
@@ -107,9 +107,9 @@ Look for [Quick Start](https://github.com/selenide/selenide/wiki/Quick-Start) fo
 See [Frequently asked questions](http://selenide.org/faq.html)
 
 ## Posts
-- Set-up environment with gradle, junit5, allure and selenide -- read a [post](https://medium.com/@rosolko/simple-allure-2-configuration-for-gradle-8cd3810658dd) on medium, grab from [GitHub](https://github.com/rosolko/allure-gradle-configuration)
-- Small step do dramatically improve your tests speed -- read a [post](https://medium.com/@rosolko/boost-you-autotests-with-fast-authorization-b3eee52ecc19) on medium
-- Another way to improve tests speed -- read a [post](https://medium.com/@rosolko/fast-authorization-level-local-storage-6c84e9b3cef1) on medium
+- Set up environment with Gradle, JUnit 5, Allure and Selenide -- read a [post](https://medium.com/@rosolko/simple-allure-2-configuration-for-gradle-8cd3810658dd) on Medium, grab from [GitHub](https://github.com/rosolko/allure-gradle-configuration)
+- Small step to dramatically improve your test speed -- read a [post](https://medium.com/@rosolko/boost-you-autotests-with-fast-authorization-b3eee52ecc19) on Medium
+- Another way to improve test speed -- read a [post](https://medium.com/@rosolko/fast-authorization-level-local-storage-6c84e9b3cef1) on Medium
 - [Configure Selenide to work with Selenoid](https://medium.com/@rosolko/configure-selenide-to-work-with-selenoid-8835cd6dc7d2)
 
 ## Contributing
@@ -123,7 +123,7 @@ Feel free to fork, clone, build, run tests and contribute pull requests for Sele
 ## Authors
 
 Selenide was originally designed and developed by [Andrei Solntsev](http://asolntsev.github.io/) in 2011-2026
- and is maintained by [a group of enthusiast](https://github.com/orgs/selenide/people).
+ and is maintained by [a group of enthusiasts](https://github.com/orgs/selenide/people).
 
 ## Thanks
 
@@ -131,7 +131,7 @@ Many thanks to these incredible tools that help us create open-source software:
 
 <div style="width: 100%; display: flex; flex-flow: row wrap; justify-content: space-evenly;">
   <a href="https://jb.gg/OpenSource">
-    <img src="https://selenide.org/images/jetbrains.svg" width="200" alt="Intellij IDEA"/>
+    <img src="https://selenide.org/images/jetbrains.svg" width="200" alt="IntelliJ IDEA"/>
   </a>
   
   <a href="https://www.browserstack.com">
@@ -145,4 +145,4 @@ Many thanks to these incredible tools that help us create open-source software:
 
 ## License
 
-Selenide is open-source project, and distributed under the [MIT](http://choosealicense.com/licenses/mit/) license
+Selenide is an open-source project and is distributed under the [MIT](http://choosealicense.com/licenses/mit/) license

@@ -20,7 +20,7 @@ We are going to implement more features like reading logs and videos from Seleno
 
 ## Usage
 1. Import `com.codeborne:selenide-selenoid:7.19.5`
-2. Use these methods as usually:
+2. Use these methods as usual:
    - `$.download(file().withMethod(FOLDER)); // or CDP or HTTPGET or PROXY`
    - `clipboard().setText("Selenoid Shadow");`
    - `clipboard().shouldHave(content("Selenoid Shadow"));`
@@ -38,4 +38,4 @@ When you call `$("a#report").download()` method, `selenide-selenoid` plugin:
 So `selenide-selenoid` plugin is also deprecated.
 You can use `selenide-moon` or `selenide-grid` instead.
 
-Or even better, just run the browser locally (on the same machine with test). It's the fastest and stablest way.
+Or even better, just run the browser locally (on the same machine as the test). It's the fastest and most stable way.

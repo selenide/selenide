@@ -1,6 +1,6 @@
 # selenide-appium
 
-Selenide adaptor for Appium framework. It defines concise fluent API, natural language assertions and lets you focus
+Selenide adaptor for Appium framework. It defines a concise fluent API, natural language assertions and lets you focus
 on the business logic of your tests.
 
 ### How to add dependency to your project
@@ -101,13 +101,13 @@ In Appium, it is common that we want to extract values from different attributes
 _Appium way:_
 ```java
 public String getAttribute() {
-  return driver instance of AndroidDriver 
-    ? mobileELement.getAttribute("content-desc")
-    : mobileELement.getAttribute("name")
+  return driver instanceof AndroidDriver 
+    ? mobileElement.getAttribute("content-desc")
+    : mobileElement.getAttribute("name")
 }
   
 // Assertion in test
-Assertions.assertThat(getAttribute()).isEqualTo("expected-value")  
+assertThat(getAttribute()).isEqualTo("expected-value")  
 ```
 
 _Selenide-Appium way:_
@@ -139,7 +139,7 @@ $(By.xpath(".//*[@text='Animation']")).scroll(up(0.15f, 0.60f)); //scroll max of
 $(By.xpath(".//*[@text='Animation']")).scroll(down(0.15f, 0.60f)); //scroll max of 30 times in downward direction with custom swiping height relative to device height
 ```
 
-8. We got covered you to the left and right
+8. We got you covered to the left and right
 
 ```java
 $(By.xpath(".//*[@text='Tabs']")).swipeTo().click(); //swipe max of 30 times in right direction to find element
